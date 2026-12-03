@@ -111,9 +111,9 @@ public final class StreamedLog implements AutoCloseable {
   private int replaySkipCount;
 
   /**
-   * The complete lines of the last message a broken stream held back, as it may still have been
-   * growing. Cleared once a stream redirects a later message. Used when the log cannot be read
-   * again.
+   * The complete lines of the last message that streams held back, the longest copy of it, as the
+   * message may still have been growing. Cleared once a stream redirects a later message. Used when
+   * the log cannot be read again.
    */
   private String heldBack = "";
 
@@ -399,7 +399,7 @@ public final class StreamedLog implements AutoCloseable {
   /**
    * Redirects what a broken stream did not deliver, when no reopened stream will: reads the whole
    * log once and passes it through the replay filter, which skips the messages already redirected.
-   * If the log cannot be read, the held-back message of the broken stream is redirected instead.
+   * If the log cannot be read, the held-back message is redirected instead.
    */
   private void redirectRemainingLog() {
     if (forwardingFailed) {
@@ -462,11 +462,8 @@ public final class StreamedLog implements AutoCloseable {
       if (!stopLogging) {
         if (replayCaughtUp()) {
           LOG.debug("Log stream broke off, reopening it", e);
-          // Caught up, so a held-back message has not been redirected yet. A stream that broke off
-          // before it held one back leaves the earlier one in place.
-          if (pending.length() > 0) {
-            heldBack = pending.toString();
-          }
+          // Caught up, so a held-back message has not been redirected yet.
+          rememberHeldBack(pending);
           prepareReopen();
           end = StreamEnd.BROKE_OFF;
         } else {
@@ -484,12 +481,10 @@ public final class StreamedLog implements AutoCloseable {
       if (end != StreamEnd.BROKE_OFF && !forwardingFailed) {
         if (replayedUntil != null && (end == StreamEnd.REPLAY_INCOMPLETE || stopLogging)) {
           // A replay cut short is not flushed: that would end the replay filter at the next
-          // message, and the caller would not read the log, losing what follows. If the replay got
-          // past the last redirected message, the held-back one is fuller here than in the broken
-          // stream.
+          // message, and the caller would not read the log, losing what follows.
           end = StreamEnd.REPLAY_INCOMPLETE;
-          if (replayCaughtUp() && pending.length() > 0) {
-            heldBack = pending.toString();
+          if (replayCaughtUp()) {
+            rememberHeldBack(pending);
           }
         } else {
           emitMessages(pending, new String(lineRemainder, StandardCharsets.UTF_8), true);
@@ -532,6 +527,16 @@ public final class StreamedLog implements AutoCloseable {
       return null;
     }
     return opened;
+  }
+
+  /**
+   * Keeps the held-back message of a stream if it is longer than the one kept. A stream can be cut
+   * short earlier than the one before it, so a later copy is not always the fuller one.
+   */
+  private void rememberHeldBack(StringBuilder pending) {
+    if (pending.length() > heldBack.length()) {
+      heldBack = pending.toString();
+    }
   }
 
   /** Makes the reopened stream redirect only the messages after the last redirected one. */

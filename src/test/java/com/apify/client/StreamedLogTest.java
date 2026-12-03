@@ -1131,6 +1131,61 @@ class StreamedLogTest {
         collected);
   }
 
+  @Test
+  void aCutShortReplayKeepsTheLongerHeldBackMessageWhenTheLogCannotBeRead() {
+    // The first stream held back both lines of C. The reopened stream is stopped after the first
+    // line of C and part of the second, so the first stream's copy stays.
+    String error = "{\"error\":{\"type\":\"forbidden\",\"message\":\"no\"}}";
+    MockTransport backend = MockTransport.ofConstant(403, error);
+    backend.scriptStream(
+        200,
+        new BrokenStream(
+            "2999-01-01T00:00:00.000Z A\n2999-01-01T00:00:01.000Z B\n2999-01-01T00:00:02.000Z C line1\nline2\n"));
+    BlockingStream stalled =
+        new BlockingStream(
+            "2999-01-01T00:00:00.000Z A\n2999-01-01T00:00:01.000Z B\n2999-01-01T00:00:02.000Z C line1\nli");
+    backend.scriptStream(200, stalled);
+    List<String> collected = new CopyOnWriteArrayList<>();
+    StreamedLog streamedLog =
+        client(backend)
+            .run("run123")
+            .getStreamedLog(new StreamedLogOptions().toLog(collected::add))
+            .join();
+    streamedLog.start().join();
+    pollUntil(REDIRECT_POLL_ATTEMPTS, REDIRECT_POLL_MILLIS, stalled::isBlocked);
+    streamedLog.stop();
+    assertEquals(
+        List.of(
+            "2999-01-01T00:00:00.000Z A",
+            "2999-01-01T00:00:01.000Z B",
+            "2999-01-01T00:00:02.000Z C line1\nline2"),
+        collected);
+  }
+
+  @Test
+  void aReopenedStreamThatBreaksOffShorterKeepsTheLongerHeldBackMessage() {
+    // The second stream breaks off after the first line of C, while the first one had both lines.
+    // The reopen and the read of the log then fail, so the longer copy is redirected.
+    String error = "{\"error\":{\"type\":\"forbidden\",\"message\":\"no\"}}";
+    MockTransport backend = MockTransport.ofConstant(403, error);
+    backend.scriptStream(
+        200,
+        new BrokenStream(
+            "2999-01-01T00:00:00.000Z A\n2999-01-01T00:00:01.000Z B\n2999-01-01T00:00:02.000Z C line1\nline2\n"));
+    backend.scriptStream(
+        200,
+        new BrokenStream(
+            "2999-01-01T00:00:00.000Z A\n2999-01-01T00:00:01.000Z B\n2999-01-01T00:00:02.000Z C line1\n"));
+    backend.scriptStream(403, error);
+    List<String> collected = redirectUntil(backend, new StreamedLogOptions(), 3);
+    assertEquals(
+        List.of(
+            "2999-01-01T00:00:00.000Z A",
+            "2999-01-01T00:00:01.000Z B",
+            "2999-01-01T00:00:02.000Z C line1\nline2"),
+        collected);
+  }
+
   /** As {@link #redirectUntil}, for a finite script: the reader ends on its own. */
   private static List<String> redirect(MockTransport backend, StreamedLogOptions options)
       throws InterruptedException {
