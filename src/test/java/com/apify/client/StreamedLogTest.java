@@ -44,6 +44,12 @@ class StreamedLogTest {
    */
   private static final int REDIRECT_POLL_ATTEMPTS = (int) (5_000 / REDIRECT_POLL_MILLIS);
 
+  /** Covers the one-second pause before a broken stream is reopened, plus a margin. */
+  private static final long REOPEN_WAIT_MILLIS = 2_500;
+
+  /** Long enough for the reader to handle a broken stream and sleep before reopening it. */
+  private static final long BREAK_HANDLED_MILLIS = 300;
+
   private static ApifyClient client(MockTransport backend) {
     return ApifyClient.builder().token("test-token").httpTransport(backend).maxRetries(0).build();
   }
@@ -743,6 +749,105 @@ class StreamedLogTest {
         Instant.parse("2999-01-01T00:00:01.500Z"), streamedLog.getLastRedirectedAt().orElseThrow());
   }
 
+  private static final String LOG_ABC =
+      "2999-01-01T00:00:00.000Z A\n2999-01-01T00:00:01.000Z B\n2999-01-01T00:00:02.000Z C\n";
+
+  @Test
+  void stopDuringThePauseBeforeAReopenStillRedirectsTheHeldBackMessage()
+      throws InterruptedException {
+    // The broken stream held C back, expecting the reopened stream to replay it. A stop that comes
+    // before the reopen reads the whole log once instead, and the replay filter skips A and B.
+    MockTransport backend = MockTransport.ofConstant(200, LOG_ABC);
+    backend.scriptStream(200, new BrokenStream(LOG_ABC));
+    List<String> collected = new CopyOnWriteArrayList<>();
+    StreamedLog streamedLog =
+        client(backend)
+            .run("run123")
+            .getStreamedLog(new StreamedLogOptions().toLog(collected::add))
+            .join();
+    streamedLog.start().join();
+    pollUntil(REDIRECT_POLL_ATTEMPTS, REDIRECT_POLL_MILLIS, () -> collected.size() >= 2);
+    Thread.sleep(BREAK_HANDLED_MILLIS);
+    streamedLog.stop();
+    assertEquals(
+        List.of(
+            "2999-01-01T00:00:00.000Z A",
+            "2999-01-01T00:00:01.000Z B",
+            "2999-01-01T00:00:02.000Z C"),
+        collected);
+    assertEquals(
+        Instant.parse("2999-01-01T00:00:02.000Z"), streamedLog.getLastRedirectedAt().orElseThrow());
+  }
+
+  @Test
+  void aFailedReopenStillRedirectsTheHeldBackMessage() {
+    // The reopen and the one-off read of the log both fail, so the lines the broken stream held
+    // back are all that is left to redirect.
+    String error = "{\"error\":{\"type\":\"forbidden\",\"message\":\"no\"}}";
+    MockTransport backend = MockTransport.ofConstant(403, error);
+    backend.scriptStream(200, new BrokenStream(LOG_ABC));
+    backend.scriptStream(403, error);
+    List<String> collected = redirectUntil(backend, new StreamedLogOptions(), 3);
+    assertEquals(
+        List.of(
+            "2999-01-01T00:00:00.000Z A",
+            "2999-01-01T00:00:01.000Z B",
+            "2999-01-01T00:00:02.000Z C"),
+        collected);
+  }
+
+  @Test
+  void stopWhileAReopenedStreamIsStillReplayingRedirectsTheRest() {
+    // The reopened stream serves A and then stalls, before it reaches B and C. Stopping then reads
+    // the whole log once, which delivers C and skips what was already redirected.
+    MockTransport backend = MockTransport.ofConstant(200, LOG_ABC);
+    backend.scriptStream(200, new BrokenStream(LOG_ABC));
+    BlockingStream stalled = new BlockingStream("2999-01-01T00:00:00.000Z A\n");
+    backend.scriptStream(200, stalled);
+    List<String> collected = new CopyOnWriteArrayList<>();
+    StreamedLog streamedLog =
+        client(backend)
+            .run("run123")
+            .getStreamedLog(new StreamedLogOptions().toLog(collected::add))
+            .join();
+    streamedLog.start().join();
+    pollUntil(REDIRECT_POLL_ATTEMPTS, REDIRECT_POLL_MILLIS, stalled::isBlocked);
+    streamedLog.stop();
+    assertEquals(
+        List.of(
+            "2999-01-01T00:00:00.000Z A",
+            "2999-01-01T00:00:01.000Z B",
+            "2999-01-01T00:00:02.000Z C"),
+        collected);
+  }
+
+  @Test
+  void aRestartRedirectsTheWholeLogEvenAfterAStopDuringAReopen() throws InterruptedException {
+    // The first redirection stops during the pause before a reopen. The one-off read of the log is
+    // empty, so the replay filter stays armed for A. A new start() reads the log from its start and
+    // must not skip anything.
+    MockTransport backend = MockTransport.ofConstant(200, "");
+    backend.scriptStream(
+        200, new BrokenStream("2999-01-01T00:00:00.000Z A\n2999-01-01T00:00:01.000Z B\n"));
+    backend.scriptStream(200, "2999-01-01T00:00:00.000Z A\n2999-01-01T00:00:01.000Z B\n");
+    List<String> collected = new CopyOnWriteArrayList<>();
+    StreamedLog streamedLog =
+        client(backend)
+            .run("run123")
+            .getStreamedLog(new StreamedLogOptions().toLog(collected::add))
+            .join();
+    streamedLog.start().join();
+    pollUntil(REDIRECT_POLL_ATTEMPTS, REDIRECT_POLL_MILLIS, () -> !collected.isEmpty());
+    Thread.sleep(BREAK_HANDLED_MILLIS);
+    streamedLog.stop();
+    assertEquals(List.of("2999-01-01T00:00:00.000Z A"), collected);
+    collected.clear();
+    streamedLog.start().join();
+    pollUntil(REDIRECT_POLL_ATTEMPTS, REDIRECT_POLL_MILLIS, () -> collected.size() >= 2);
+    streamedLog.stop();
+    assertEquals(List.of("2999-01-01T00:00:00.000Z A", "2999-01-01T00:00:01.000Z B"), collected);
+  }
+
   /** As {@link #redirectUntil}, for a finite script: the reader ends on its own. */
   private static List<String> redirect(MockTransport backend, StreamedLogOptions options)
       throws InterruptedException {
@@ -750,8 +855,7 @@ class StreamedLogTest {
     StreamedLog streamedLog =
         client(backend).run("run123").getStreamedLog(options.toLog(collected::add)).join();
     streamedLog.start().join();
-    // Reopening pauses for a second, so give a reader that does not end quickly time to finish.
-    Thread.sleep(2_500);
+    Thread.sleep(REOPEN_WAIT_MILLIS);
     streamedLog.stop();
     return collected;
   }

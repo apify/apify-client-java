@@ -110,6 +110,12 @@ public final class StreamedLog implements AutoCloseable {
 
   private int replaySkipCount;
 
+  /**
+   * The complete lines of the last message that a broken stream had received but held back, as it
+   * may still have been growing. Used when the log cannot be read again.
+   */
+  private String heldBack = "";
+
   private volatile boolean stopLogging;
 
   /** Set when the destination consumer throws; nothing is forwarded after that. */
@@ -145,8 +151,11 @@ public final class StreamedLog implements AutoCloseable {
 
   /**
    * The timestamp of the last redirected log message, or empty if nothing has been redirected yet.
-   * To continue the redirection in another process, pass this timestamp plus one millisecond as
-   * {@link com.apify.client.log.StreamedLogOptions#since(Instant)}.
+   * To continue the redirection in another process, pass this timestamp as {@link
+   * com.apify.client.log.StreamedLogOptions#since(Instant)}: with the timestamp itself, messages
+   * logged in the same millisecond come again, and with one millisecond added, those not redirected
+   * yet are dropped, as the API cannot continue a log from an exact point. Read it after {@link
+   * #stop()} or {@link #close()}, which deliver the last message.
    */
   public Optional<Instant> getLastRedirectedAt() {
     return Optional.ofNullable(lastRedirectedAt);
@@ -179,6 +188,10 @@ public final class StreamedLog implements AutoCloseable {
     starting = true;
     stopLogging = false;
     forwardingFailed = false;
+    // A new redirection reads the log from its start, so nothing is skipped as replayed.
+    replayedUntil = null;
+    replaySkipCount = 0;
+    heldBack = "";
     CancellableFuture<Void> started = new CancellableFuture<>();
     CompletableFuture<InputStream> opening = logClient.stream(new LogOptions().raw(true));
     // Cancelling the returned future cancels the stream-open request. The callback below hangs off
@@ -354,8 +367,31 @@ public final class StreamedLog implements AutoCloseable {
     while (redirectLogStream(stream)) {
       stream = reopenBrokenStream();
       if (stream == null) {
+        redirectRemainingLog();
         return;
       }
+    }
+    if (stopLogging && replayedUntil != null) {
+      // Stopped while a reopened stream was still replaying messages that were already redirected.
+      redirectRemainingLog();
+    }
+  }
+
+  /**
+   * Redirects what a broken stream did not deliver, when no reopened stream will: reads the whole
+   * log once and passes it through the replay filter, which skips the messages already redirected.
+   * If the log cannot be read, the held-back lines of the broken stream are redirected instead.
+   */
+  private void redirectRemainingLog() {
+    if (forwardingFailed) {
+      return;
+    }
+    try {
+      String logContent = logClient.get(new LogOptions().raw(true)).join().orElse("");
+      emitMessages(new StringBuilder(), logContent, true);
+    } catch (RuntimeException e) {
+      LOG.warn("Log redirection stopped due to error", e);
+      emitMessages(new StringBuilder(), heldBack, true);
     }
   }
 
@@ -373,6 +409,7 @@ public final class StreamedLog implements AutoCloseable {
     // it.
     StringBuilder pending = new StringBuilder();
     boolean brokeOff = false;
+    heldBack = "";
     // The reader owns the stream and closes it on exit; stop() may close it first to end a read.
     try (InputStream liveStream = stream) {
       byte[] readBuffer = new byte[READ_BUFFER_BYTES];
@@ -403,6 +440,7 @@ public final class StreamedLog implements AutoCloseable {
         if (replayCaughtUp()) {
           LOG.debug("Log stream broke off, reopening it", e);
           prepareReopen();
+          heldBack = pending.toString();
           brokeOff = true;
         } else {
           LOG.warn(
@@ -431,23 +469,30 @@ public final class StreamedLog implements AutoCloseable {
     if (stopLogging) {
       return null;
     }
-    InputStream reopened;
     try {
-      reopened = logClient.stream(new LogOptions().raw(true)).join();
+      return openStreamUnlessStopped();
     } catch (RuntimeException e) {
       if (!stopLogging) {
         LOG.warn("Log redirection stopped due to error", e);
       }
       return null;
     }
+  }
+
+  /**
+   * Opens the raw log stream and makes it the one {@link #stop()} closes. Returns {@code null},
+   * with the new stream closed, if redirection was stopped meanwhile.
+   */
+  private InputStream openStreamUnlessStopped() {
+    InputStream opened = logClient.stream(new LogOptions().raw(true)).join();
     // A plain volatile write, so the reader never waits for the monitor here.
-    activeStream = reopened;
-    // A stop during the reopen closed the previous stream, not this one, so close it here.
+    activeStream = opened;
+    // A stop during the open closed the previous stream, not this one, so close it here.
     if (stopLogging) {
-      closeQuietly(reopened);
+      closeQuietly(opened);
       return null;
     }
-    return reopened;
+    return opened;
   }
 
   /** Makes the reopened stream redirect only the messages after the last redirected one. */
@@ -522,7 +567,7 @@ public final class StreamedLog implements AutoCloseable {
         return null;
       }
       try {
-        stream = logClient.stream(new LogOptions().raw(true)).join();
+        stream = openStreamUnlessStopped();
       } catch (RuntimeException e) {
         if (stopLogging) {
           return null;
@@ -533,11 +578,7 @@ public final class StreamedLog implements AutoCloseable {
         }
         throw new IOException("failed to reopen log stream", cause);
       }
-      // A plain volatile write, so the reader never waits for the monitor here.
-      activeStream = stream;
-      // A stop during the reopen closed the previous stream, not this one, so close it here.
-      if (stopLogging) {
-        closeQuietly(stream);
+      if (stream == null) {
         return null;
       }
     }

@@ -80,21 +80,28 @@ If the log stream is cut off while the run is still going, for example because t
 nothing for several minutes, `StreamedLog` reopens it and continues after the last redirected
 message. The API cannot continue a log stream from a given point, so the reopened stream replays
 the whole log, and the messages already redirected are skipped. `StreamedLog.getLastRedirectedAt()`
-returns the timestamp of the last redirected message (empty before the first one). To continue a
-redirection in another process, for example after the Actor that redirects the log reboots, save it
-and pass a later time to `since`:
+returns the timestamp of the last redirected message (empty before the first one); read it after
+`stop()` or `close()`, which deliver the last message. To continue a redirection in another
+process, for example after the Actor that redirects the log reboots, save it and pass it to
+`since`. The API cannot continue a log from an exact point: with the saved timestamp itself,
+messages logged in the same millisecond come again, and with one millisecond added, those not
+redirected yet are dropped.
 
 ```java
 RunClient runClient = client.run("RUN_ID");
-Instant lastRedirectedAt;
-try (StreamedLog streamedLog = runClient.getStreamedLog().join()) {
+StreamedLog streamedLog = runClient.getStreamedLog().join();
+try (streamedLog) {
   streamedLog.start().join();
   runClient.waitForFinish(120L).join();
-  lastRedirectedAt = streamedLog.getLastRedirectedAt().orElse(Instant.EPOCH);
 }
-// Later, for example in another process, continue after that message.
-StreamedLog resumed =
-    runClient.getStreamedLog(new StreamedLogOptions().since(lastRedirectedAt.plusMillis(1))).join();
+Instant lastRedirectedAt = streamedLog.getLastRedirectedAt().orElse(Instant.EPOCH);
+
+// Later, for example in another process, continue from that message.
+StreamedLogOptions resumedOptions = new StreamedLogOptions().since(lastRedirectedAt);
+try (StreamedLog resumed = runClient.getStreamedLog(resumedOptions).join()) {
+  resumed.start().join();
+  runClient.waitForFinish(120L).join();
+}
 ```
 
 A run that has not logged anything yet (e.g. still queued for resources, see
