@@ -5,13 +5,14 @@ import com.apify.client.internal.ApiPaths;
 import com.apify.client.internal.HttpClientCore;
 import com.apify.client.internal.QueryParams;
 import com.apify.client.internal.ResourceContext;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * A client for browsing and searching the Apify Store ({@code GET /v2/store}). The API serves it in
- * two ways, and this client has one method for each: {@code list} and {@code iterate} browse the
- * whole Store in Store order, page by page, and {@link #search(StoreSearchOptions)} returns the
- * Actors that match a query best, as a single page.
+ * A client for browsing and searching Apify Store ({@code GET /v2/store}). The API serves it in two
+ * ways, and this client has one method for each: {@code list} and {@code iterate} browse the whole
+ * Store in Store order, page by page, and {@link #search(StoreSearchOptions)} returns the Actors
+ * that match a query best, as a single page.
  */
 public final class StoreCollectionClient
     extends AbstractCollectionClient<ActorStoreListItem, StoreListOptions> {
@@ -24,7 +25,7 @@ public final class StoreCollectionClient
   }
 
   /**
-   * Searches the Apify Store and completes with the Actors that match the query best, ordered by
+   * Searches Apify Store and completes with the Actors that match the query best, ordered by
    * relevance.
    *
    * <p>The API answers a search with a single page of at most 100 Actors. There is no next page and
@@ -35,8 +36,10 @@ public final class StoreCollectionClient
    * iterate}.
    *
    * @param options the query, the filters, and the number of results
+   * @throws NullPointerException if {@code options} is {@code null}
    */
   public CompletableFuture<StoreSearchResult> search(StoreSearchOptions options) {
+    Objects.requireNonNull(options, "options");
     QueryParams params = new QueryParams();
     options.apply(params);
     return listWithParams(params)

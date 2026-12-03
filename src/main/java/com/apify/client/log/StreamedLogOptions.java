@@ -1,19 +1,20 @@
 package com.apify.client.log;
 
 import com.apify.client.run.RunClient;
+import java.time.Instant;
 import java.util.function.Consumer;
 
 /**
  * Configures {@link RunClient#getStreamedLog(StreamedLogOptions)} log redirection.
  *
- * <p>Sets the destination ({@code toLog}) and whether to include messages produced before
- * redirection started ({@code fromStart}).
+ * <p>Sets the destination ({@code toLog}) and the time from which messages are redirected ({@code
+ * since}).
  */
 public final class StreamedLogOptions {
 
   private Consumer<String> toLog;
   private String prefix;
-  private boolean fromStart = true;
+  private Instant since;
 
   /**
    * Destination for redirected log messages. Each complete log message is passed to the consumer.
@@ -36,12 +37,12 @@ public final class StreamedLogOptions {
   }
 
   /**
-   * Whether to redirect all of the run's logs, including those produced before redirection started
-   * ({@code true}, the default). When {@code false}, only messages timestamped at or after the
-   * moment redirection is created are redirected.
+   * Redirect only the log messages logged at this time or later. By default, the whole log is
+   * redirected. Redirecting only the recent messages can be useful for long-running Actors, such as
+   * Server Actors.
    */
-  public StreamedLogOptions fromStart(boolean fromStart) {
-    this.fromStart = fromStart;
+  public StreamedLogOptions since(Instant since) {
+    this.since = since;
     return this;
   }
 
@@ -53,7 +54,7 @@ public final class StreamedLogOptions {
     return prefix;
   }
 
-  public boolean fromStartValue() {
-    return fromStart;
+  public Instant sinceValue() {
+    return since;
   }
 }

@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import tools.jackson.databind.annotation.JsonDeserialize;
 
-/** An Actor as listed in the Apify Store. */
+/** An Actor as listed in Apify Store. */
 public final class ActorStoreListItem extends ApifyResource {
   private String id;
   private String name;
@@ -18,7 +18,6 @@ public final class ActorStoreListItem extends ApifyResource {
   private String notice;
   private StoreActorStats stats;
   private PricingInfo currentPricingInfo;
-  private Boolean isWhiteListedForAgenticPayments;
   private Boolean isVerified;
   private String badge;
   private String pictureUrl;
@@ -86,11 +85,6 @@ public final class ActorStoreListItem extends ApifyResource {
   /** The Actor's current pricing model. */
   public PricingInfo getCurrentPricingInfo() {
     return currentPricingInfo;
-  }
-
-  /** Whether the Actor is whitelisted for agentic payment processing. */
-  public Boolean getIsWhiteListedForAgenticPayments() {
-    return isWhiteListedForAgenticPayments;
   }
 
   /** Whether the Actor's developer has a verified identity. */

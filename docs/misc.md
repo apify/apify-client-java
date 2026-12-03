@@ -2,7 +2,7 @@
 
 ## Apify Store: `client.store()`
 
-Browse and search public Actors in the Apify Store. `client.store()` returns a
+Browse and search public Actors in Apify Store. `client.store()` returns a
 `StoreCollectionClient`. The API serves the Store in two ways, and the client has a method for each:
 `list` and `iterate` browse the whole Store in Store order, and `search` returns the Actors that
 match a query best.
@@ -20,16 +20,19 @@ the Store order.
 `StoreSearchOptions` takes the query in its constructor, which rejects a `null` or empty query,
 since the API answers an empty query with the Store listing. Its fields are `limit` (maximum number
 of Actors to return, a positive number; the API default and maximum is 100, and it reduces a larger
-value to 100) and the filters below. There is no `offset`: the API ignores it for a search.
+value to 100, except with `includeInputSchema`: see below) and the filters below. There is no
+`offset`: the API ignores it for a search.
 
 Filters of both options types: `category` (filter by one or more category IDs such as `AI_AND_ML`,
 comma-separated and case-insensitive; an Actor must match all of them, and an unknown category fails
 with a `400` error), `username` (filter Actors by owner username), `pricingModel` (filter by pricing
-model: `FREE`, `PRICE_PER_DATASET_ITEM`, `PAY_PER_EVENT`; the deprecated rental model
-`FLAT_PRICE_PER_MONTH` is no longer listed), `includeUnrunnableActors` (include Actors the current
-user cannot run), `allowsAgenticUsers` (only Actors that allow agentic users), `responseFormat` (the
-response shape: `full` or `agent`), `includeInputSchema` (add each Actor's compact `inputSchema`;
-the API then defaults `limit` to, and caps it at, 10).
+model: `FREE`, `PRICE_PER_DATASET_ITEM`, `PAY_PER_EVENT`), `includeUnrunnableActors` (by default,
+the API leaves out Actors that are not safe to run automatically, such as Actors of developers who
+have not passed identity verification; `true` includes them), `responseFormat` (the response shape:
+`full`, the default, or `agent`, a reduced field set for LLM consumers with `id`, `title`, `name`,
+`username`, `description`, `notice`, `badge`, `categories`, and minimal `stats`, so the other
+getters of `ActorStoreListItem` return `null`), `includeInputSchema` (add each Actor's compact
+`inputSchema`; the API then defaults `limit` to 10 and rejects a larger value with a `400` error).
 
 A search returns a single page of at most 100 Actors ranked by relevance. There is no next page, and
 the API does not report how many Actors match. `StoreSearchResult` therefore has only `getItems()`
@@ -57,7 +60,7 @@ found.getItems().forEach(item -> System.out.println(item.getUsername() + "/" + i
 `getNotice()`, `getStats()` (`StoreActorStats`: `getTotalUsers()`, `getTotalRuns()`,
 `getTotalUsers7Days()`, `getTotalUsers30Days()`, `getTotalUsers90Days()`, `getActorReviewRating()`,
 `getActorReviewCount()`), `getCurrentPricingInfo()` (`PricingInfo`: `getPricingModel()`),
-`getIsWhiteListedForAgenticPayments()`, `getIsVerified()` (whether the developer has a verified
+`getIsVerified()` (whether the developer has a verified
 identity), `getBadge()`, `getPictureUrl()`, `getUserPictureUrl()`, `getUrl()`,
 `getReadmeSummary()`. Any field not covered by a typed getter is
 still available via the inherited `getExtra()` (see

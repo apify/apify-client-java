@@ -3,10 +3,10 @@ package com.apify.client.store;
 import com.apify.client.internal.QueryParams;
 
 /**
- * Options for searching the Apify Store ({@code GET /v2/store} with a {@code search} query). The
- * API ranks the results by relevance and returns them as a single page of at most 100 Actors, so
- * there is no {@code offset}. Narrow a search with {@link #category(String)}, {@link
- * #username(String)}, or {@link #pricingModel(String)}.
+ * Options for searching Apify Store ({@code GET /v2/store} with a {@code search} query). The API
+ * ranks the results by relevance and returns them as a single page of at most 100 Actors, so there
+ * is no {@code offset}. Narrow a search with {@link #category(String)}, {@link #username(String)},
+ * or {@link #pricingModel(String)}.
  */
 public final class StoreSearchOptions extends StoreFilterOptions<StoreSearchOptions> {
   private final String search;
@@ -33,7 +33,8 @@ public final class StoreSearchOptions extends StoreFilterOptions<StoreSearchOpti
 
   /**
    * Maximum number of Actors to return. The API returns at most {@code 100} Actors for a search,
-   * which is also the default, and reduces a larger value to {@code 100}.
+   * which is also the default, and reduces a larger value to {@code 100}. With {@link
+   * #includeInputSchema(Boolean)}, the default is {@code 10} and a larger value is rejected.
    *
    * @throws IllegalArgumentException if {@code limit} is not positive
    */
@@ -46,7 +47,7 @@ public final class StoreSearchOptions extends StoreFilterOptions<StoreSearchOpti
   }
 
   /** Applies the query, the limit, and every filter as query parameters. */
-  public void apply(QueryParams q) {
+  void apply(QueryParams q) {
     q.addString("search", search).addLong("limit", limit);
     applyFilters(q);
   }

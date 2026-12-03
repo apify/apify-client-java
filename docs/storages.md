@@ -115,6 +115,10 @@ request is sent. The expiry counts from the moment the URL is signed, after the 
 optional `format` sets the serialization the URL serves items in (default `json` when
 omitted/`null`).
 
+A public URL grants read access to the whole dataset (or, for `createKeysPublicUrl`, the full key
+list) until it expires. The signature covers only the storage ID and the expiry: the options only
+set the default shape of the response, and anyone holding the URL can change or drop them.
+
 > **Public-URL limitation.** The public-URL builders
 > (`createItemsPublicUrl`, and the key-value-store `getRecordPublicUrl` / `createKeysPublicUrl`)
 > build the URL from the client's own resource path plus the signature. When called on a *last-run

@@ -60,6 +60,10 @@ public final class BuildClient {
   /**
    * Returns the OpenAPI definition generated for the build, or empty if it is not available. The
    * result is the raw OpenAPI document.
+   *
+   * <p>The request needs an API token with access to the build, unless the Actor is public or the
+   * build's owner has general resource access set to "Anyone with ID can read". Otherwise the API
+   * answers {@code 401} or {@code 403}, and the future completes exceptionally.
    */
   public CompletableFuture<Optional<JsonNode>> getOpenApiDefinition() {
     return ctx.getRaw("openapi.json", new QueryParams(), Timeout.MEDIUM)

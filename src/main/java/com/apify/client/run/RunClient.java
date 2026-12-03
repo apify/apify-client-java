@@ -328,24 +328,26 @@ public final class RunClient {
    * <p>If {@link StreamedLogOptions#toLog(Consumer)} is set, each complete log message is passed to
    * that consumer; otherwise a default {@link Logger} destination is used with a per-run prefix (an
    * explicit {@link StreamedLogOptions#prefix(String)} overrides the auto-built one, in which case
-   * this completes without needing to fetch the run). {@link StreamedLogOptions#fromStart(boolean)}
-   * controls whether log lines produced before redirection started are included.
+   * this completes without needing to fetch the run). {@link
+   * StreamedLogOptions#since(java.time.Instant)} limits the redirection to the log lines logged at
+   * that time or later.
+   *
+   * <p>When the log stream is cut off while the run is still going, it is reopened and the
+   * redirection resumes after the last redirected message.
    */
   public CompletableFuture<StreamedLog> getStreamedLog(StreamedLogOptions options) {
     Consumer<String> destination = options.destination();
     if (destination != null) {
-      return CancellableFuture.completed(
-          new StreamedLog(log(), destination, options.fromStartValue()));
+      return CancellableFuture.completed(new StreamedLog(log(), destination, options.sinceValue()));
     }
     if (options.prefixValue() != null) {
       return CancellableFuture.completed(
           new StreamedLog(
-              log(), defaultLogDestination(options.prefixValue()), options.fromStartValue()));
+              log(), defaultLogDestination(options.prefixValue()), options.sinceValue()));
     }
     return buildDefaultLogPrefix()
         .thenApply(
-            prefix ->
-                new StreamedLog(log(), defaultLogDestination(prefix), options.fromStartValue()));
+            prefix -> new StreamedLog(log(), defaultLogDestination(prefix), options.sinceValue()));
   }
 
   /**

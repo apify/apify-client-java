@@ -5,32 +5,41 @@ All notable changes to the Apify Java client are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.15.0] - 2026-11-27
+## [0.15.0] - 2026-12-03
 
 ### Added
 
+- `StoreCollectionClient.search`, with `StoreSearchOptions` and `StoreSearchResult`, for a Store search. It sends one request and completes with the Actors and the limit the API applied.
+- `StoreFilterOptions`, the filters that `StoreListOptions` and `StoreSearchOptions` share.
+- `StreamedLogOptions.since` and `StreamedLog.getLastRedirectedAt`, to redirect only the log lines from a given time and to continue a redirection later.
 - `StoreActorStats`, the statistics of a Store Actor: `totalUsers`, `totalRuns`, `totalUsers7Days`, `totalUsers30Days`, `totalUsers90Days`, `actorReviewRating`, and `actorReviewCount`.
-- `ActorStoreListItem` getters for `userFullName`, `categories`, `notice`, `isWhiteListedForAgenticPayments`, `isVerified`, and `badge`.
+- `ActorStoreListItem` getters for `userFullName`, `categories`, `notice`, `isVerified`, and `badge`.
 - `KeyValueStoreClient.setRecord` overloads that take an `InputStream`. The stream is sent without being held in memory, and the upload is not retried or compressed. Like a request to an Actor's server, it needs an `HttpTransport` that can disable redirects.
 - `KeyValueStoreClient.getRecordStream` and `KeyValueStoreRecordStream`, which read a record as an `InputStream`. The request is retried like any other.
 - `InputStream` as the input of `ActorClient.start`, `ActorClient.call`, `TaskClient.start`, and `TaskClient.call`, and as the body of `ActorServerClient.request` and `requestStream`. A stream is sent once, with no retry, and needs an `HttpTransport` that can disable redirects.
-- `StoreCollectionClient.search`, with `StoreSearchOptions` and `StoreSearchResult`, for a Store search. It sends one request and completes with the Actors and the limit the API applied.
-- `StoreFilterOptions`, the filters that `StoreListOptions` and `StoreSearchOptions` share.
 - `APIFY_AI` run origin.
 
 ### Changed
 
+- Updated to Apify OpenAPI specification `v2-2026-12-02T102104Z`.
 - **Breaking:** `ActorStoreListItem.getStats()` returns `StoreActorStats` instead of `ActorStats`. The Store no longer returns `totalBuilds`, `totalMetamorphs`, and `lastRunStartedAt`.
-- **Breaking:** `StoreListOptions` no longer has `search`. Use `StoreCollectionClient.search`, since the Store answers a search with one page of at most 100 Actors and ignores `offset`, so iterating it never ended.
+- **Breaking:** the `StoreListOptions` filter setters (`category`, `username`, `pricingModel`, `includeUnrunnableActors`, `responseFormat`, `includeInputSchema`) now come from `StoreFilterOptions`. Code compiled against 0.14.x must be recompiled.
+- **Breaking:** `StreamedLog` takes `since` instead of `fromStart`: `new StreamedLog(logClient, destination, since)`.
+- A `StreamedLog` reopens a log stream that is cut off while the run is still going and continues after the last redirected message.
 - `StoreListOptions.category` takes comma-separated category IDs.
 - `LogClient.stream` and `DatasetClient.streamItems` retry the request like any other, until the response headers arrive.
 - `ActorVersionCollectionClient.create` and `ActorVersionClient.update` use the long timeout tier, since a version can carry its source files.
 - Documented that creating an Actor with a name you already use fails with a `ConflictError` (`actor-name-not-unique`).
+- Documented that the build OpenAPI definition needs an API token with access to the build, unless the Actor is public or the build's owner allows anyone with the ID to read.
+- Documented that a public storage URL grants read access to the whole storage, and that its options do not limit it.
 - `ActorClient.validateInput` and `RunClient.metamorph` throw `IllegalArgumentException` for an `InputStream` input, instead of serializing it to JSON.
 
 ### Removed
 
-- **Breaking:** `StoreListOptions.sortBy`: the API ignores it.
+- **Breaking:** `StoreListOptions.search`. Use `StoreCollectionClient.search`: the Store answers a search with one page of at most 100 Actors and ignores `offset`.
+- **Breaking:** `StoreListOptions.sortBy`, which the API ignores.
+- **Breaking:** `StreamedLogOptions.fromStart`. Use `StreamedLogOptions.since`.
+- **Breaking:** `StoreListOptions.allowsAgenticUsers` and `ActorStoreListItem.getIsWhiteListedForAgenticPayments`, which the API no longer has.
 
 ## [0.14.1] - 2026-11-20
 

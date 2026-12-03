@@ -13,7 +13,6 @@ public abstract class StoreFilterOptions<T extends StoreFilterOptions<T>> {
   private String username;
   private String pricingModel;
   private Boolean includeUnrunnableActors;
-  private Boolean allowsAgenticUsers;
   private String responseFormat;
   private Boolean includeInputSchema;
 
@@ -38,28 +37,30 @@ public abstract class StoreFilterOptions<T extends StoreFilterOptions<T>> {
   }
 
   /**
-   * Filter Actors by pricing model ({@code FREE}, {@code PRICE_PER_DATASET_ITEM}, {@code
-   * PAY_PER_EVENT}). The rental model ({@code FLAT_PRICE_PER_MONTH}) is deprecated and no longer
-   * supported, so it is no longer documented as a filter value and matches no Actors.
+   * Filter Actors by pricing model: {@code FREE}, {@code PRICE_PER_DATASET_ITEM}, or {@code
+   * PAY_PER_EVENT}.
    */
   public T pricingModel(String pricingModel) {
     this.pricingModel = pricingModel;
     return self();
   }
 
-  /** Include Actors the current user cannot run. */
+  /**
+   * By default, the API leaves out Actors that are not safe to run automatically, such as Actors of
+   * developers who have not passed identity verification, or full-permission Actors without a large
+   * user base. If {@code true}, it skips that safety filter and includes them.
+   */
   public T includeUnrunnableActors(Boolean includeUnrunnableActors) {
     this.includeUnrunnableActors = includeUnrunnableActors;
     return self();
   }
 
-  /** Filter to Actors that allow agentic users. */
-  public T allowsAgenticUsers(Boolean allowsAgenticUsers) {
-    this.allowsAgenticUsers = allowsAgenticUsers;
-    return self();
-  }
-
-  /** The response format ({@code full}, {@code agent}). */
+  /**
+   * The shape of the response: {@code full} (the default) returns every field, and {@code agent}
+   * returns a reduced field set for LLM consumers ({@code id}, {@code title}, {@code name}, {@code
+   * username}, {@code description}, {@code notice}, {@code badge}, {@code categories}, and minimal
+   * {@code stats}), so the other getters of {@link ActorStoreListItem} return {@code null}.
+   */
   public T responseFormat(String responseFormat) {
     this.responseFormat = responseFormat;
     return self();
@@ -68,7 +69,8 @@ public abstract class StoreFilterOptions<T extends StoreFilterOptions<T>> {
   /**
    * Include a compact {@code inputSchema} (property types and required properties only) of each
    * Actor's default build in the results, available through {@code ActorStoreListItem#getExtra()}.
-   * With this flag the API defaults {@code limit} to, and caps it at, {@code 10}.
+   * With this flag the API defaults {@code limit} to {@code 10} and rejects a larger value with a
+   * {@code 400} error.
    */
   public T includeInputSchema(Boolean includeInputSchema) {
     this.includeInputSchema = includeInputSchema;
@@ -81,7 +83,6 @@ public abstract class StoreFilterOptions<T extends StoreFilterOptions<T>> {
         .addString("username", username)
         .addString("pricingModel", pricingModel)
         .addBool("includeUnrunnableActors", includeUnrunnableActors)
-        .addBool("allowsAgenticUsers", allowsAgenticUsers)
         .addString("responseFormat", responseFormat)
         .addBool("includeInputSchema", includeInputSchema);
   }

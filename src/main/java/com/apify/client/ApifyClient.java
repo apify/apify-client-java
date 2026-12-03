@@ -244,7 +244,7 @@ public final class ApifyClient {
 
   // ----- Misc accessors ------------------------------------------------------
 
-  /** A client for browsing the Apify Store. */
+  /** A client for browsing Apify Store. */
   public StoreCollectionClient store() {
     return new StoreCollectionClient(http, baseUrl);
   }

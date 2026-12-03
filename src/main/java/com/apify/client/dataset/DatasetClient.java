@@ -323,6 +323,10 @@ public final class DatasetClient {
    * non-expiring); it must be positive and at most 4611686018427387. The URL is built from the
    * configured public base URL.
    *
+   * <p>The URL grants read access to the whole dataset until it expires. The signature covers only
+   * the dataset, not {@code options}: they set the default shape of the response, and anyone
+   * holding the URL can change or drop them.
+   *
    * @throws IllegalArgumentException before any request is sent, if {@code expiresInSecs} is not
    *     {@code null} and is not positive or exceeds that maximum
    */

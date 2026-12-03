@@ -449,7 +449,7 @@ public final class KeyValueStoreClient {
    * Builds a public URL for listing this store's keys. As with {@link #getRecordPublicUrl}, a
    * signature is appended for private stores. {@code expiresInSecs} optionally bounds the validity
    * of a signed URL ({@code null} for non-expiring); it must be positive and at most
-   * 4611686018427387.
+   * 4611686018427387. The URL grants read access to the full key list until it expires.
    *
    * @throws IllegalArgumentException before any request is sent, if {@code expiresInSecs} is not
    *     {@code null} and is not positive or exceeds that maximum
@@ -464,6 +464,10 @@ public final class KeyValueStoreClient {
    * with {@link #getRecordPublicUrl}, a signature is appended for private stores unless the caller
    * already supplied one. {@code expiresInSecs} optionally bounds the validity of a signed URL
    * ({@code null} for non-expiring); it must be positive and at most 4611686018427387.
+   *
+   * <p>The URL grants read access to the full key list until it expires. The signature covers only
+   * the store, not {@code options}: they set the default shape of the response, and anyone holding
+   * the URL can change or drop them.
    *
    * @throws IllegalArgumentException before any request is sent, if {@code expiresInSecs} is not
    *     {@code null} and is not positive or exceeds that maximum

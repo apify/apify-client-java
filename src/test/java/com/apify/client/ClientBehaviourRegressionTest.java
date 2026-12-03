@@ -591,8 +591,7 @@ class ClientBehaviourRegressionTest {
                 + "\"categories\":[\"AI_AND_ML\",\"GENERATE_LEADS\"],\"notice\":\"UNDER_MAINTENANCE\","
                 + "\"stats\":{\"totalUsers\":6,\"totalRuns\":16,\"totalUsers7Days\":2,"
                 + "\"totalUsers30Days\":6,\"totalUsers90Days\":6,\"actorReviewRating\":4.7,"
-                + "\"actorReviewCount\":69},\"isWhiteListedForAgenticPayments\":true,"
-                + "\"isVerified\":true,\"badge\":null},"
+                + "\"actorReviewCount\":69},\"isVerified\":true,\"badge\":null},"
                 + "{\"id\":\"b\",\"categories\":null,\"stats\":{\"totalUsers\":1}}],"
                 + "\"total\":2,\"offset\":0,\"limit\":2,\"count\":2}}");
     List<ActorStoreListItem> items =
@@ -608,7 +607,6 @@ class ClientBehaviourRegressionTest {
     assertEquals(6L, first.getStats().getTotalUsers90Days());
     assertEquals(4.7, first.getStats().getActorReviewRating());
     assertEquals(69L, first.getStats().getActorReviewCount());
-    assertEquals(Boolean.TRUE, first.getIsWhiteListedForAgenticPayments());
     assertEquals(Boolean.TRUE, first.getIsVerified());
     assertNull(first.getBadge());
     assertTrue(items.get(1).getCategories().isEmpty(), "null categories read as an empty list");
