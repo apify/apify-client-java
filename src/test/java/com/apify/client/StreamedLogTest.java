@@ -1043,7 +1043,7 @@ class StreamedLogTest {
   @Test
   void aStopAfterTheReplayPassedTheHeldBackMessageDoesNotLoseTheNextOne() {
     // The reopened stream replayed A, B and C and has only the start of D when it is stopped. D is
-    // not redirected truncated, and not lost: the read of the log delivers it whole.
+    // neither redirected truncated nor lost: the read of the log delivers it whole.
     String log =
         "2999-01-01T00:00:00.000Z A\n2999-01-01T00:00:01.000Z B\n2999-01-01T00:00:02.000Z C\n"
             + "2999-01-01T00:00:03.000Z Dfull\n";
@@ -1081,6 +1081,38 @@ class StreamedLogTest {
     BlockingStream stalled =
         new BlockingStream(
             "2999-01-01T00:00:00.000Z A\n2999-01-01T00:00:01.000Z B\n2999-01-01T00:00:02.000Z C line1\n");
+    backend.scriptStream(200, stalled);
+    List<String> collected = new CopyOnWriteArrayList<>();
+    StreamedLog streamedLog =
+        client(backend)
+            .run("run123")
+            .getStreamedLog(new StreamedLogOptions().toLog(collected::add))
+            .join();
+    streamedLog.start().join();
+    pollUntil(REDIRECT_POLL_ATTEMPTS, REDIRECT_POLL_MILLIS, stalled::isBlocked);
+    streamedLog.stop();
+    assertEquals(
+        List.of(
+            "2999-01-01T00:00:00.000Z A",
+            "2999-01-01T00:00:01.000Z B",
+            "2999-01-01T00:00:02.000Z C line1\nline2"),
+        collected);
+  }
+
+  @Test
+  void aCutShortReplayThatPassedTheHeldBackMessageKeepsItsFullerCopyWhenTheLogCannotBeRead() {
+    // The first stream held back the first line of C. The reopened stream got the second line too
+    // before it was stopped, and reading the log fails, so the fuller copy is what is redirected.
+    String error = "{\"error\":{\"type\":\"forbidden\",\"message\":\"no\"}}";
+    MockTransport backend = MockTransport.ofConstant(403, error);
+    backend.scriptStream(
+        200,
+        new BrokenStream(
+            "2999-01-01T00:00:00.000Z A\n2999-01-01T00:00:01.000Z B\n2999-01-01T00:00:02.000Z C line1\n"));
+    BlockingStream stalled =
+        new BlockingStream(
+            "2999-01-01T00:00:00.000Z A\n2999-01-01T00:00:01.000Z B\n2999-01-01T00:00:02.000Z C line1\n"
+                + "line2\n2999-01-01T00:00:03.000Z Df");
     backend.scriptStream(200, stalled);
     List<String> collected = new CopyOnWriteArrayList<>();
     StreamedLog streamedLog =

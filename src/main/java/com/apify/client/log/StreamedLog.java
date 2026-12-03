@@ -376,9 +376,7 @@ public final class StreamedLog implements AutoCloseable {
       }
       end = redirectLogStream(stream);
     }
-    if (replayedUntil != null && (end == StreamEnd.REPLAY_INCOMPLETE || stopLogging)) {
-      // A reopened stream was stopped or broke off again while it was still replaying messages that
-      // were already redirected, so the messages after them have not been delivered.
+    if (end == StreamEnd.REPLAY_INCOMPLETE) {
       redirectRemainingLog();
     }
   }
@@ -391,7 +389,10 @@ public final class StreamedLog implements AutoCloseable {
      * The stream broke off, and a reopened one has to continue after the last redirected message.
      */
     BROKE_OFF,
-    /** A reopened stream broke off again before it replayed up to the last redirected message. */
+    /**
+     * A reopened stream was stopped or broke off again before it delivered a message after the last
+     * redirected one, so the messages after it have to be read from the whole log.
+     */
     REPLAY_INCOMPLETE
   }
 
@@ -481,11 +482,16 @@ public final class StreamedLog implements AutoCloseable {
       // stop skips the loop body. Skipped once a consumer has thrown, and for a stream that broke
       // off, since its held-back message comes again when the log is replayed.
       if (end != StreamEnd.BROKE_OFF && !forwardingFailed) {
-        // A replay that is cut short is not flushed: the log is read in full afterwards, and what
-        // arrived so far ends in the middle of a message, which would be sent truncated.
-        boolean replayCutShort =
-            replayedUntil != null && (end == StreamEnd.REPLAY_INCOMPLETE || stopLogging);
-        if (!replayCutShort) {
+        if (replayedUntil != null && (end == StreamEnd.REPLAY_INCOMPLETE || stopLogging)) {
+          // A replay cut short is not flushed: that would end the replay filter at the next
+          // message, and the caller would not read the log, losing what follows. If the replay got
+          // past the last redirected message, the held-back one is fuller here than in the broken
+          // stream.
+          end = StreamEnd.REPLAY_INCOMPLETE;
+          if (replayCaughtUp() && pending.length() > 0) {
+            heldBack = pending.toString();
+          }
+        } else {
           emitMessages(pending, new String(lineRemainder, StandardCharsets.UTF_8), true);
         }
       }
