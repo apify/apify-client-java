@@ -112,8 +112,8 @@ public final class StreamedLog implements AutoCloseable {
 
   /**
    * The complete lines of the last message that streams held back, the longest copy of it, as the
-   * message may still have been growing. Cleared once a stream redirects a later message. Used when
-   * the log cannot be read again.
+   * message may still have been growing. Cleared when a message with a timestamp is redirected.
+   * Used when the log cannot be read again.
    */
   private String heldBack = "";
 
@@ -530,13 +530,14 @@ public final class StreamedLog implements AutoCloseable {
   }
 
   /**
-   * Remembers the held-back message of a stream, unless the one remembered is longer. Both are
-   * copies of the same message, since a redirected message clears the remembered one, and a stream
-   * can be cut off earlier than the stream before it, so a later copy is not always the fuller one.
+   * Remembers the held-back message of a stream, unless the one remembered is a longer copy of it.
+   * A stream can be cut off earlier than the stream before it, so the later copy can be the shorter
+   * one: it is a prefix of the remembered one. Any other text is another message and replaces it.
    */
   private void rememberHeldBack(StringBuilder pending) {
-    if (pending.length() > heldBack.length()) {
-      heldBack = pending.toString();
+    String copy = pending.toString();
+    if (!heldBack.startsWith(copy)) {
+      heldBack = copy;
     }
   }
 
@@ -710,10 +711,10 @@ public final class StreamedLog implements AutoCloseable {
       LOG.warn("Log redirection stopped due to error", e);
       return;
     }
-    // Messages are redirected in order, so a held-back message is either this one or an older one
-    // that no longer matters.
-    heldBack = "";
     if (logTime != null) {
+      // Messages are redirected in order, so a held-back message is either this one or an older one
+      // that no longer matters. A message without a timestamp may be a repeat, so it keeps it.
+      heldBack = "";
       rememberRedirected(logTime);
     }
   }

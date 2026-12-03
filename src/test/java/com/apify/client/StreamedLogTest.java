@@ -1204,6 +1204,60 @@ class StreamedLogTest {
         collected);
   }
 
+  @Test
+  void aTwoLineHeldBackMessageThatWasRedirectedLaterIsNotRedirectedAgain() {
+    // As the single-line case: the first stream held back both lines of A, the second one redirects
+    // A with B and holds C back, and then the reopen and the read of the log fail.
+    String error = "{\"error\":{\"type\":\"forbidden\",\"message\":\"no\"}}";
+    MockTransport backend = MockTransport.ofConstant(403, error);
+    backend.scriptStream(200, new BrokenStream("2999-01-01T00:00:00.000Z A line1\nline2\n"));
+    backend.scriptStream(
+        200,
+        new BrokenStream(
+            "2999-01-01T00:00:00.000Z A line1\nline2\n2999-01-01T00:00:01.000Z B\n"
+                + "2999-01-01T00:00:02.000Z C\n"));
+    backend.scriptStream(403, error);
+    List<String> collected = redirectUntil(backend, new StreamedLogOptions(), 3);
+    assertEquals(
+        List.of(
+            "2999-01-01T00:00:00.000Z A line1\nline2",
+            "2999-01-01T00:00:01.000Z B",
+            "2999-01-01T00:00:02.000Z C"),
+        collected);
+  }
+
+  @Test
+  void aRepeatedMessageWithAnUnparsableTimestampKeepsTheLongerHeldBackMessage() {
+    // The timestamp of X has the right shape but is not a date, so the replay filter cannot tell
+    // that X was redirected before, and the reopened stream sends it again. That must not discard
+    // the fuller copy of the held-back C.
+    String error = "{\"error\":{\"type\":\"forbidden\",\"message\":\"no\"}}";
+    String head = "2999-01-01T00:00:00.000Z A\n2999-99-01T00:00:00.000Z X\n";
+    MockTransport backend = MockTransport.ofConstant(403, error);
+    backend.scriptStream(200, new BrokenStream(head + "2999-01-01T00:00:02.000Z C line1\nline2\n"));
+    backend.scriptStream(200, new BrokenStream(head + "2999-01-01T00:00:02.000Z C line1\n"));
+    backend.scriptStream(403, error);
+    List<String> collected = redirectUntil(backend, new StreamedLogOptions(), 4);
+    assertEquals("2999-01-01T00:00:02.000Z C line1\nline2", collected.get(collected.size() - 1));
+  }
+
+  @Test
+  void aHeldBackMessageWithoutAParsableTimestampIsReplacedByALaterOne() {
+    // X was held back, and its timestamp is not a date, so redirecting it does not clear the copy.
+    // The second stream redirects X again and holds back Z: Z must be the one that is left.
+    String error = "{\"error\":{\"type\":\"forbidden\",\"message\":\"no\"}}";
+    MockTransport backend = MockTransport.ofConstant(403, error);
+    backend.scriptStream(200, new BrokenStream("2999-99-01T00:00:00.000Z XXXXXXXXXXXX\n"));
+    backend.scriptStream(
+        200,
+        new BrokenStream(
+            "2999-99-01T00:00:00.000Z XXXXXXXXXXXX\n2999-99-01T00:00:01.000Z Y\n"
+                + "2999-99-01T00:00:02.000Z Z\n"));
+    backend.scriptStream(403, error);
+    List<String> collected = redirectUntil(backend, new StreamedLogOptions(), 3);
+    assertEquals("2999-99-01T00:00:02.000Z Z", collected.get(collected.size() - 1));
+  }
+
   /** As {@link #redirectUntil}, for a finite script: the reader ends on its own. */
   private static List<String> redirect(MockTransport backend, StreamedLogOptions options)
       throws InterruptedException {
