@@ -112,8 +112,8 @@ public final class StreamedLog implements AutoCloseable {
 
   /**
    * The complete lines of the last message that streams held back, the longest copy of it, as the
-   * message may still have been growing. Cleared when a message with a timestamp is redirected.
-   * Used when the log cannot be read again.
+   * message may still have been growing. Cleared when a message with a valid timestamp is
+   * redirected. Used when the log cannot be read again.
    */
   private String heldBack = "";
 
@@ -713,7 +713,8 @@ public final class StreamedLog implements AutoCloseable {
     }
     if (logTime != null) {
       // Messages are redirected in order, so a held-back message is either this one or an older one
-      // that no longer matters. A message without a timestamp may be a repeat, so it keeps it.
+      // that no longer matters. A message without a valid timestamp does not clear it: the replay
+      // filter cannot recognise such a message, so a reopened stream sends it again.
       heldBack = "";
       rememberRedirected(logTime);
     }
