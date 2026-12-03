@@ -1,17 +1,18 @@
 package com.apify.client.store;
 
-import com.apify.client.PaginationList;
 import com.apify.client.internal.AbstractCollectionClient;
 import com.apify.client.internal.ApiPaths;
 import com.apify.client.internal.HttpClientCore;
-import com.apify.client.internal.ListPublisher;
 import com.apify.client.internal.QueryParams;
 import com.apify.client.internal.ResourceContext;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Flow;
 
-/** A client for browsing the Apify Store ({@code GET /v2/store}). */
+/**
+ * A client for browsing and searching the Apify Store ({@code GET /v2/store}). The API serves it in
+ * two ways, and this client has one method for each: {@code list} and {@code iterate} browse the
+ * whole Store in Store order, page by page, and {@link #search(StoreSearchOptions)} returns the
+ * Actors that match a query best, as a single page.
+ */
 public final class StoreCollectionClient
     extends AbstractCollectionClient<ActorStoreListItem, StoreListOptions> {
 
@@ -23,26 +24,22 @@ public final class StoreCollectionClient
   }
 
   /**
-   * As {@link AbstractCollectionClient#iterate(com.apify.client.internal.ListOptionsLike, Long)},
-   * except that a search returns a single page: the API ignores {@code offset} and has no second
-   * page, so paging would read the same page forever. The request is then sent once, when {@code
-   * iterate} is called, with the options' {@code limit} (when positive) as its page size and cap;
-   * {@code chunkSize} and {@code offset} have no effect.
+   * Searches the Apify Store and completes with the Actors that match the query best, ordered by
+   * relevance.
+   *
+   * <p>The API answers a search with a single page of at most 100 Actors. There is no next page and
+   * no way to skip results, and the API does not report how many Actors match the query in total. A
+   * result holding as many Actors as {@link StoreSearchResult#getLimit()} can therefore be cut off:
+   * narrow it down with a more specific query or with the {@code category}, {@code username}, and
+   * {@code pricingModel} options. To go through the whole Store, use {@code list} or {@code
+   * iterate}.
+   *
+   * @param options the query, the filters, and the number of results
    */
-  @Override
-  public Flow.Publisher<ActorStoreListItem> iterate(StoreListOptions options, Long chunkSize) {
-    StoreListOptions opts = options != null ? options : defaultOptions();
-    if (!opts.hasSearch()) {
-      return super.iterate(opts, chunkSize);
-    }
-    Long limit = opts.limitValue();
+  public CompletableFuture<StoreSearchResult> search(StoreSearchOptions options) {
     QueryParams params = new QueryParams();
-    opts.applyFilters(params);
-    if (limit != null && limit > 0) {
-      params.addLong("limit", limit);
-    }
-    CompletableFuture<List<ActorStoreListItem>> items =
-        listWithParams(params).thenApply(PaginationList::getItems);
-    return new ListPublisher<>(items);
+    options.apply(params);
+    return listWithParams(params)
+        .thenApply(page -> new StoreSearchResult(page.getItems(), page.getLimit()));
   }
 }

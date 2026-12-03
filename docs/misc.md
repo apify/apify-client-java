@@ -2,28 +2,40 @@
 
 ## Apify Store: `client.store()`
 
-Browse public Actors in the Apify Store. `client.store()` returns a `StoreCollectionClient`.
+Browse and search public Actors in the Apify Store. `client.store()` returns a
+`StoreCollectionClient`. The API serves the Store in two ways, and the client has a method for each:
+`list` and `iterate` browse the whole Store in Store order, and `search` returns the Actors that
+match a query best.
 
 | Method | Description |
 |---|---|
 | `list(StoreListOptions)` | A page of Store Actors. Completes with `PaginationList<ActorStoreListItem>`. |
-| `iterate(StoreListOptions, Long chunkSize)` | A lazy `Flow.Publisher<ActorStoreListItem>` over all matches, fetching pages on demand. The options' `limit` caps the total number of rows read, which are the Actors yielded unless the API drops entries after counting them (`null`/unset or non-positive = all); `chunkSize` is the per-request page size (`null` = server default). With `search` there is a single page instead: see below. |
+| `iterate(StoreListOptions, Long chunkSize)` | A lazy `Flow.Publisher<ActorStoreListItem>` over all matches, fetching pages on demand. The options' `limit` caps the total number of rows read, which are the Actors yielded unless the API drops entries after counting them (`null`/unset or non-positive = all); `chunkSize` is the per-request page size (`null` = server default). |
+| `search(StoreSearchOptions)` | The Actors that match a query best, best match first, as a single page. Completes with `StoreSearchResult`. |
 
 `StoreListOptions` fields: `offset` (number of Actors to skip), `limit` (maximum number of Actors to
-return; the API default and maximum is 1000, or 100 with `search`), `search` (search query),
-`sortBy` (deprecated: the API ignores it, and orders the results by relevance with `search` and by
-Store position otherwise, so sort them on the client), `category` (filter by one or more category IDs
-such as `AI_AND_ML`, comma-separated and case-insensitive; an Actor must match all of them, and an
-unknown category fails with a `400` error), `username` (filter Actors by owner username),
-`pricingModel` (filter by pricing model: `FREE`, `PRICE_PER_DATASET_ITEM`, `PAY_PER_EVENT`; the
-deprecated rental model `FLAT_PRICE_PER_MONTH` is no longer listed),
-`includeUnrunnableActors` (include Actors the current user cannot run), `allowsAgenticUsers` (only
-Actors that allow agentic users), `responseFormat` (the response shape: `full` or `agent`).
+return; the API default and maximum is 1000), and the filters below. The API has no option to change
+the Store order.
 
-A `search` returns the Actors ranked by relevance as a single page of at most 100: the API ignores
-`offset` and has no second page. `iterate` therefore sends one request for a search, when you call
-`iterate` rather than on first demand, with the options' `limit` as its size. `chunkSize` and
-`offset` have no effect. Narrow a search with `category`, `username`, or `pricingModel`.
+`StoreSearchOptions` takes the query in its constructor, which rejects a `null` or empty query,
+since the API answers an empty query with the Store listing. Its fields are `limit` (maximum number
+of Actors to return, a positive number; the API default and maximum is 100, and it reduces a larger
+value to 100) and the filters below. There is no `offset`: the API ignores it for a search.
+
+Filters of both options types: `category` (filter by one or more category IDs such as `AI_AND_ML`,
+comma-separated and case-insensitive; an Actor must match all of them, and an unknown category fails
+with a `400` error), `username` (filter Actors by owner username), `pricingModel` (filter by pricing
+model: `FREE`, `PRICE_PER_DATASET_ITEM`, `PAY_PER_EVENT`; the deprecated rental model
+`FLAT_PRICE_PER_MONTH` is no longer listed), `includeUnrunnableActors` (include Actors the current
+user cannot run), `allowsAgenticUsers` (only Actors that allow agentic users), `responseFormat` (the
+response shape: `full` or `agent`), `includeInputSchema` (add each Actor's compact `inputSchema`;
+the API then defaults `limit` to, and caps it at, 10).
+
+A search returns a single page of at most 100 Actors ranked by relevance. There is no next page, and
+the API does not report how many Actors match. `StoreSearchResult` therefore has only `getItems()`
+and `getLimit()`, the limit the API applied. When `getItems().size()` equals it, more Actors may
+match than were returned, so narrow the search with a more specific query or with `category`,
+`username`, or `pricingModel`. To go through the whole Store, use `list` or `iterate`.
 
 ```java
 // Publishers.collect() drains the whole publisher; fine here since `limit` already caps it.
@@ -35,8 +47,9 @@ List<ActorStoreListItem> items =
 items.forEach(item -> System.out.println(item.getUsername() + "/" + item.getName()));
 
 // A search is one page of at most 100 Actors.
-List<ActorStoreListItem> found =
-    Publishers.collect(client.store().iterate(new StoreListOptions().search("crawler"), null)).join();
+StoreSearchResult found =
+    client.store().search(new StoreSearchOptions("crawler").limit(10L)).join();
+found.getItems().forEach(item -> System.out.println(item.getUsername() + "/" + item.getName()));
 ```
 
 `ActorStoreListItem` fields: `getId()`, `getName()`, `getUsername()`, `getTitle()`,

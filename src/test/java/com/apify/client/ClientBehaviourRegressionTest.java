@@ -32,6 +32,8 @@ import com.apify.client.run.SetStatusMessageOptions;
 import com.apify.client.schedule.ScheduleInvoked;
 import com.apify.client.store.ActorStoreListItem;
 import com.apify.client.store.StoreListOptions;
+import com.apify.client.store.StoreSearchOptions;
+import com.apify.client.store.StoreSearchResult;
 import com.apify.client.webhook.NestedWebhookCollectionClient;
 import com.apify.client.webhook.Webhook;
 import java.nio.charset.StandardCharsets;
@@ -528,35 +530,56 @@ class ClientBehaviourRegressionTest {
   }
 
   @Test
-  void storeSearchIterationSendsASingleRequestWithoutAnOffset() {
-    // The Store ignores `offset` for a search and has no second page, so paging would read the same
-    // page forever: the iteration must send one request and then complete.
+  void storeSearchSendsOneRequestWithTheQueryTheLimitAndTheFilters() {
     MockTransport backend =
         MockTransport.ofConstant(
             200,
             "{\"data\":{\"items\":[{\"id\":\"a\"},{\"id\":\"b\"}],\"total\":2,\"offset\":0,"
-                + "\"limit\":100,\"count\":2}}");
-    StoreListOptions options = new StoreListOptions().search("crawler").offset(5L);
-    List<ActorStoreListItem> items =
-        Publishers.collect(client(backend).store().iterate(options, 1L)).join();
-    assertEquals(2, items.size());
+                + "\"limit\":10,\"count\":2}}");
+    StoreSearchResult result =
+        client(backend)
+            .store()
+            .search(new StoreSearchOptions("crawler").limit(10L).username("apify"))
+            .join();
+    assertEquals(2, result.getItems().size());
+    assertEquals(10, result.getLimit());
     assertEquals(1, backend.calls, "a search is one page");
     assertTrue(backend.lastUrl.contains("search=crawler"), backend.lastUrl);
+    assertTrue(backend.lastUrl.contains("limit=10"), backend.lastUrl);
+    assertTrue(backend.lastUrl.contains("username=apify"), backend.lastUrl);
     assertFalse(backend.lastUrl.contains("offset="), backend.lastUrl);
-    assertFalse(backend.lastUrl.contains("limit="), backend.lastUrl);
   }
 
   @Test
-  void storeSearchIterationSendsTheLimitAsThePageSize() {
+  void storeSearchSendsOnlyTheQueryByDefault() {
     MockTransport backend =
         MockTransport.ofConstant(
-            200,
-            "{\"data\":{\"items\":[{\"id\":\"a\"}],\"total\":1,\"offset\":0,\"limit\":10,\"count\":1}}");
-    Publishers.collect(
-            client(backend).store().iterate(new StoreListOptions().search("x").limit(10L), null))
-        .join();
-    assertEquals(1, backend.calls);
-    assertTrue(backend.lastUrl.contains("limit=10"), backend.lastUrl);
+            200, "{\"data\":{\"items\":[],\"total\":0,\"offset\":0,\"limit\":100,\"count\":0}}");
+    StoreSearchResult result =
+        client(backend).store().search(new StoreSearchOptions("crawler")).join();
+    assertTrue(result.getItems().isEmpty());
+    assertEquals(100, result.getLimit(), "the limit is the one the API applied");
+    assertTrue(backend.lastUrl.endsWith("/v2/store?search=crawler"), backend.lastUrl);
+  }
+
+  @Test
+  void storeSearchOptionsRejectAnEmptyQueryAndANonPositiveLimit() {
+    assertThrows(IllegalArgumentException.class, () -> new StoreSearchOptions(null));
+    assertThrows(IllegalArgumentException.class, () -> new StoreSearchOptions(""));
+    StoreSearchOptions options = new StoreSearchOptions("crawler");
+    assertThrows(IllegalArgumentException.class, () -> options.limit(0L));
+    assertThrows(IllegalArgumentException.class, () -> options.limit(-1L));
+  }
+
+  @Test
+  void storeListNeverSendsASearchQuery() {
+    MockTransport backend =
+        MockTransport.ofConstant(
+            200, "{\"data\":{\"items\":[],\"total\":0,\"offset\":0,\"limit\":1000,\"count\":0}}");
+    client(backend).store().list(new StoreListOptions().username("apify").offset(5L)).join();
+    assertTrue(backend.lastUrl.contains("username=apify"), backend.lastUrl);
+    assertTrue(backend.lastUrl.contains("offset=5"), backend.lastUrl);
+    assertFalse(backend.lastUrl.contains("search="), backend.lastUrl);
   }
 
   @Test

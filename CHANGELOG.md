@@ -14,21 +14,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `KeyValueStoreClient.setRecord` overloads that take an `InputStream`. The stream is sent without being held in memory, and the upload is not retried or compressed. Like a request to an Actor's server, it needs an `HttpTransport` that can disable redirects.
 - `KeyValueStoreClient.getRecordStream` and `KeyValueStoreRecordStream`, which read a record as an `InputStream`. The request is retried like any other.
 - `InputStream` as the input of `ActorClient.start`, `ActorClient.call`, `TaskClient.start`, and `TaskClient.call`, and as the body of `ActorServerClient.request` and `requestStream`. A stream is sent once, with no retry, and needs an `HttpTransport` that can disable redirects.
+- `StoreCollectionClient.search`, with `StoreSearchOptions` and `StoreSearchResult`, for a Store search. It sends one request and completes with the Actors and the limit the API applied.
+- `StoreFilterOptions`, the filters that `StoreListOptions` and `StoreSearchOptions` share.
 - `APIFY_AI` run origin.
 
 ### Changed
 
 - **Breaking:** `ActorStoreListItem.getStats()` returns `StoreActorStats` instead of `ActorStats`. The Store no longer returns `totalBuilds`, `totalMetamorphs`, and `lastRunStartedAt`.
-- **Breaking:** `StoreCollectionClient.iterate` sends one request when `search` is set, since the Store returns a single page of at most 100 Actors for a search and ignores `offset`. `chunkSize` and `offset` have no effect for a search.
+- **Breaking:** `StoreListOptions` no longer has `search`. Use `StoreCollectionClient.search`, since the Store answers a search with one page of at most 100 Actors and ignores `offset`, so iterating it never ended.
 - `StoreListOptions.category` takes comma-separated category IDs.
 - `LogClient.stream` and `DatasetClient.streamItems` retry the request like any other, until the response headers arrive.
 - `ActorVersionCollectionClient.create` and `ActorVersionClient.update` use the long timeout tier, since a version can carry its source files.
 - Documented that creating an Actor with a name you already use fails with a `ConflictError` (`actor-name-not-unique`).
 - `ActorClient.validateInput` and `RunClient.metamorph` throw `IllegalArgumentException` for an `InputStream` input, instead of serializing it to JSON.
 
-### Deprecated
+### Removed
 
-- `StoreListOptions.sortBy`: the API ignores it.
+- **Breaking:** `StoreListOptions.sortBy`: the API ignores it.
 
 ## [0.14.1] - 2026-11-20
 
