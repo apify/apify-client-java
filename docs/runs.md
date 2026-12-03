@@ -79,13 +79,14 @@ Actor name and run id (looked up automatically). `StreamedLogOptions` customizes
 If the log stream is cut off while the run is still going, for example because the run has logged
 nothing for several minutes, `StreamedLog` reopens it and continues after the last redirected
 message. The API cannot continue a log stream from a given point, so the reopened stream replays
-the whole log, and the messages already redirected are skipped. `StreamedLog.getLastRedirectedAt()`
-returns the timestamp of the last message redirected since the latest `start()` (empty before the
-first one); read it after
-`stop()` or `close()`, which deliver the last message. To continue a redirection in another
-process, for example after the Actor that redirects the log reboots, save it and pass it to
-`since`. So with the saved timestamp itself, messages logged in the same millisecond come again, and
-with one millisecond added, those not redirected yet are dropped.
+the whole log, and the messages already redirected are skipped.
+
+`StreamedLog.getLastRedirectedAt()` returns the timestamp of the last message redirected since the
+latest `start()` (empty before the first one); read it after `stop()` or `close()`, which deliver
+the last message. To continue a redirection in another process, for example after the Actor that
+redirects the log reboots, save it and pass it to `since`. With the saved timestamp itself,
+messages logged in the same millisecond come again, and with one millisecond added, those not
+redirected yet are dropped.
 
 ```java
 RunClient runClient = client.run("RUN_ID");

@@ -111,9 +111,9 @@ public final class StreamedLog implements AutoCloseable {
   private int replaySkipCount;
 
   /**
-   * The last message that a broken stream had received but held back, as it may still have been
-   * growing, and that no stream has redirected since. Empty when there is none. Used when the log
-   * cannot be read again.
+   * The complete lines of the last message a broken stream held back, as it may still have been
+   * growing. Cleared once a stream redirects a later message. Used when the log cannot be read
+   * again.
    */
   private String heldBack = "";
 
@@ -461,10 +461,11 @@ public final class StreamedLog implements AutoCloseable {
       if (!stopLogging) {
         if (replayCaughtUp()) {
           LOG.debug("Log stream broke off, reopening it", e);
-          // A stream that has caught up with the replay holds back a message after the last
-          // redirected
-          // one, so it is not one that was redirected before.
-          heldBack = pending.toString();
+          // Caught up, so a held-back message has not been redirected yet. A stream that broke off
+          // before it held one back leaves the earlier one in place.
+          if (pending.length() > 0) {
+            heldBack = pending.toString();
+          }
           prepareReopen();
           end = StreamEnd.BROKE_OFF;
         } else {
@@ -480,7 +481,12 @@ public final class StreamedLog implements AutoCloseable {
       // stop skips the loop body. Skipped once a consumer has thrown, and for a stream that broke
       // off, since its held-back message comes again when the log is replayed.
       if (end != StreamEnd.BROKE_OFF && !forwardingFailed) {
-        emitMessages(pending, new String(lineRemainder, StandardCharsets.UTF_8), true);
+        // A replay that is cut short has only the start of the next message in lineRemainder. The
+        // log is read in full afterwards, so redirecting that start would send a truncated copy.
+        boolean replayCutShort =
+            replayedUntil != null && (end == StreamEnd.REPLAY_INCOMPLETE || stopLogging);
+        String rest = replayCutShort ? "" : new String(lineRemainder, StandardCharsets.UTF_8);
+        emitMessages(pending, rest, true);
       }
     }
     return end;
