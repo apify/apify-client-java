@@ -530,8 +530,9 @@ public final class StreamedLog implements AutoCloseable {
   }
 
   /**
-   * Keeps the held-back message of a stream if it is longer than the one kept. A stream can be cut
-   * short earlier than the one before it, so a later copy is not always the fuller one.
+   * Remembers the held-back message of a stream, unless the one remembered is longer. Both are
+   * copies of the same message, since a redirected message clears the remembered one, and a stream
+   * can be cut off earlier than the stream before it, so a later copy is not always the fuller one.
    */
   private void rememberHeldBack(StringBuilder pending) {
     if (pending.length() > heldBack.length()) {
@@ -562,9 +563,7 @@ public final class StreamedLog implements AutoCloseable {
       replaySkipCount--;
       return true;
     }
-    // A message after the last redirected one: the stream delivers what the broken one held back.
     replayedUntil = null;
-    heldBack = "";
     return false;
   }
 
@@ -711,6 +710,9 @@ public final class StreamedLog implements AutoCloseable {
       LOG.warn("Log redirection stopped due to error", e);
       return;
     }
+    // Messages are redirected in order, so a held-back message is either this one or an older one
+    // that no longer matters.
+    heldBack = "";
     if (logTime != null) {
       rememberRedirected(logTime);
     }

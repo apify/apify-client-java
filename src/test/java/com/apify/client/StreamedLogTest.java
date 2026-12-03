@@ -1186,6 +1186,24 @@ class StreamedLogTest {
         collected);
   }
 
+  @Test
+  void aHeldBackMessageThatWasRedirectedLaterIsNotRedirectedAgain() {
+    // A was held back by the first stream. The second stream redirects A and B and holds C back,
+    // and then the reopen and the read of the log fail: C is redirected, and A is not sent again.
+    String error = "{\"error\":{\"type\":\"forbidden\",\"message\":\"no\"}}";
+    MockTransport backend = MockTransport.ofConstant(403, error);
+    backend.scriptStream(200, new BrokenStream("2999-01-01T00:00:00.000Z A\n"));
+    backend.scriptStream(200, new BrokenStream(LOG_ABC));
+    backend.scriptStream(403, error);
+    List<String> collected = redirectUntil(backend, new StreamedLogOptions(), 3);
+    assertEquals(
+        List.of(
+            "2999-01-01T00:00:00.000Z A",
+            "2999-01-01T00:00:01.000Z B",
+            "2999-01-01T00:00:02.000Z C"),
+        collected);
+  }
+
   /** As {@link #redirectUntil}, for a finite script: the reader ends on its own. */
   private static List<String> redirect(MockTransport backend, StreamedLogOptions options)
       throws InterruptedException {
