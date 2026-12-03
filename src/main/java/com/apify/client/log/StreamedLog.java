@@ -481,12 +481,13 @@ public final class StreamedLog implements AutoCloseable {
       // stop skips the loop body. Skipped once a consumer has thrown, and for a stream that broke
       // off, since its held-back message comes again when the log is replayed.
       if (end != StreamEnd.BROKE_OFF && !forwardingFailed) {
-        // A replay that is cut short has only the start of the next message in lineRemainder. The
-        // log is read in full afterwards, so redirecting that start would send a truncated copy.
+        // A replay that is cut short is not flushed: the log is read in full afterwards, and what
+        // arrived so far ends in the middle of a message, which would be sent truncated.
         boolean replayCutShort =
             replayedUntil != null && (end == StreamEnd.REPLAY_INCOMPLETE || stopLogging);
-        String rest = replayCutShort ? "" : new String(lineRemainder, StandardCharsets.UTF_8);
-        emitMessages(pending, rest, true);
+        if (!replayCutShort) {
+          emitMessages(pending, new String(lineRemainder, StandardCharsets.UTF_8), true);
+        }
       }
     }
     return end;
