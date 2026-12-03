@@ -28,8 +28,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # APIFY_TOKEN is an environment secret of the `tests` environment, which does not create
-    # deployments.
+    # APIFY_TOKEN is an environment secret of the `tests` environment.
     environment:
       name: tests
       deployment: false
