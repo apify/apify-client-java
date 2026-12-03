@@ -714,7 +714,7 @@ public final class StreamedLog implements AutoCloseable {
     if (logTime != null) {
       // Messages are redirected in order, so a held-back message is either this one or an older one
       // that no longer matters. A message without a valid timestamp does not clear it: the replay
-      // filter cannot recognise such a message, so a reopened stream sends it again.
+      // filter cannot recognize such a message, so a reopened stream sends it again.
       heldBack = "";
       rememberRedirected(logTime);
     }
