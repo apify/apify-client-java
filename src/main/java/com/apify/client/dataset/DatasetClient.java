@@ -216,9 +216,10 @@ public final class DatasetClient {
    * As {@link #downloadItems}, but resolves to the response body as a live {@link InputStream}
    * instead of fully buffering it, so a large export can be processed in chunks without holding all
    * of it in memory. The caller is responsible for closing the returned stream (or reading it to
-   * the end). Like {@link com.apify.client.log.LogClient#stream}, this bypasses the
-   * buffered/retrying transport, so a non-2xx response is read to completion and thrown as an
-   * {@link com.apify.client.http.ApifyApiException} rather than retried.
+   * the end). The request is retried like any other, until the response headers arrive; an error
+   * status that is not retried, or the last one once the retries run out, is read to completion and
+   * thrown as an {@link com.apify.client.http.ApifyApiException}. A failure while reading the body
+   * is not retried.
    */
   public CompletableFuture<InputStream> streamItems(
       DownloadItemsFormat format, DatasetDownloadOptions options) {
@@ -321,6 +322,10 @@ public final class DatasetClient {
    * {@code expiresInSecs} optionally bounds the validity of a signed URL ({@code null} for
    * non-expiring); it must be positive and at most 4611686018427387. The URL is built from the
    * configured public base URL.
+   *
+   * <p>The URL grants read access to the whole dataset until it expires. The signature covers only
+   * the dataset, not {@code options}: they set the default shape of the response, and anyone
+   * holding the URL can change or drop them.
    *
    * @throws IllegalArgumentException before any request is sent, if {@code expiresInSecs} is not
    *     {@code null} and is not positive or exceeds that maximum

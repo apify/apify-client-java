@@ -3,6 +3,7 @@ package com.apify.client;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -31,6 +32,8 @@ import com.apify.client.run.SetStatusMessageOptions;
 import com.apify.client.schedule.ScheduleInvoked;
 import com.apify.client.store.ActorStoreListItem;
 import com.apify.client.store.StoreListOptions;
+import com.apify.client.store.StoreSearchOptions;
+import com.apify.client.store.StoreSearchResult;
 import com.apify.client.webhook.NestedWebhookCollectionClient;
 import com.apify.client.webhook.Webhook;
 import java.nio.charset.StandardCharsets;
@@ -524,6 +527,89 @@ class ClientBehaviourRegressionTest {
         Publishers.collect(client(backend).store().iterate(new StoreListOptions(), 2L)).join();
     assertEquals(3, items.size(), "iteration should walk across both non-empty pages");
     assertEquals(3, backend.calls, "two data pages plus the terminating empty page");
+  }
+
+  @Test
+  void storeSearchSendsOneRequestWithTheQueryTheLimitAndTheFilters() {
+    MockTransport backend =
+        MockTransport.ofConstant(
+            200,
+            "{\"data\":{\"items\":[{\"id\":\"a\"},{\"id\":\"b\"}],\"total\":2,\"offset\":0,"
+                + "\"limit\":10,\"count\":2}}");
+    StoreSearchResult result =
+        client(backend)
+            .store()
+            .search(new StoreSearchOptions("crawler").limit(10L).username("apify"))
+            .join();
+    assertEquals(2, result.getItems().size());
+    assertEquals(10, result.getLimit());
+    assertEquals(1, backend.calls, "a search is one page");
+    assertTrue(backend.lastUrl.contains("search=crawler"), backend.lastUrl);
+    assertTrue(backend.lastUrl.contains("limit=10"), backend.lastUrl);
+    assertTrue(backend.lastUrl.contains("username=apify"), backend.lastUrl);
+    assertFalse(backend.lastUrl.contains("offset="), backend.lastUrl);
+  }
+
+  @Test
+  void storeSearchSendsOnlyTheQueryByDefault() {
+    MockTransport backend =
+        MockTransport.ofConstant(
+            200, "{\"data\":{\"items\":[],\"total\":0,\"offset\":0,\"limit\":100,\"count\":0}}");
+    StoreSearchResult result =
+        client(backend).store().search(new StoreSearchOptions("crawler")).join();
+    assertTrue(result.getItems().isEmpty());
+    assertEquals(100, result.getLimit(), "the limit is the one the API applied");
+    assertTrue(backend.lastUrl.endsWith("/v2/store?search=crawler"), backend.lastUrl);
+  }
+
+  @Test
+  void storeSearchOptionsRejectAnEmptyQueryAndANonPositiveLimit() {
+    assertThrows(IllegalArgumentException.class, () -> new StoreSearchOptions(null));
+    assertThrows(IllegalArgumentException.class, () -> new StoreSearchOptions(""));
+    StoreSearchOptions options = new StoreSearchOptions("crawler");
+    assertThrows(IllegalArgumentException.class, () -> options.limit(0L));
+    assertThrows(IllegalArgumentException.class, () -> options.limit(-1L));
+  }
+
+  @Test
+  void storeListNeverSendsASearchQuery() {
+    MockTransport backend =
+        MockTransport.ofConstant(
+            200, "{\"data\":{\"items\":[],\"total\":0,\"offset\":0,\"limit\":1000,\"count\":0}}");
+    client(backend).store().list(new StoreListOptions().username("apify").offset(5L)).join();
+    assertTrue(backend.lastUrl.contains("username=apify"), backend.lastUrl);
+    assertTrue(backend.lastUrl.contains("offset=5"), backend.lastUrl);
+    assertFalse(backend.lastUrl.contains("search="), backend.lastUrl);
+  }
+
+  @Test
+  void storeItemParsesTheStoreShape() {
+    MockTransport backend =
+        MockTransport.ofConstant(
+            200,
+            "{\"data\":{\"items\":[{\"id\":\"a\",\"userFullName\":\"Jane Doe\","
+                + "\"categories\":[\"AI_AND_ML\",\"GENERATE_LEADS\"],\"notice\":\"UNDER_MAINTENANCE\","
+                + "\"stats\":{\"totalUsers\":6,\"totalRuns\":16,\"totalUsers7Days\":2,"
+                + "\"totalUsers30Days\":6,\"totalUsers90Days\":6,\"actorReviewRating\":4.7,"
+                + "\"actorReviewCount\":69},\"isVerified\":true,\"badge\":null},"
+                + "{\"id\":\"b\",\"categories\":null,\"stats\":{\"totalUsers\":1}}],"
+                + "\"total\":2,\"offset\":0,\"limit\":2,\"count\":2}}");
+    List<ActorStoreListItem> items =
+        client(backend).store().list(new StoreListOptions()).join().getItems();
+    ActorStoreListItem first = items.get(0);
+    assertEquals("Jane Doe", first.getUserFullName());
+    assertEquals(List.of("AI_AND_ML", "GENERATE_LEADS"), first.getCategories());
+    assertEquals("UNDER_MAINTENANCE", first.getNotice());
+    assertEquals(6L, first.getStats().getTotalUsers());
+    assertEquals(16L, first.getStats().getTotalRuns());
+    assertEquals(2L, first.getStats().getTotalUsers7Days());
+    assertEquals(6L, first.getStats().getTotalUsers30Days());
+    assertEquals(6L, first.getStats().getTotalUsers90Days());
+    assertEquals(4.7, first.getStats().getActorReviewRating());
+    assertEquals(69L, first.getStats().getActorReviewCount());
+    assertEquals(Boolean.TRUE, first.getIsVerified());
+    assertNull(first.getBadge());
+    assertTrue(items.get(1).getCategories().isEmpty(), "null categories read as an empty list");
   }
 
   @Test
@@ -1134,6 +1220,32 @@ class ClientBehaviourRegressionTest {
                         .dataset("d1")
                         .streamItems(DownloadItemsFormat.JSON, new DatasetDownloadOptions())));
     assertEquals(404, ex.getStatusCode());
+  }
+
+  @Test
+  void streamItemsRetriesARetryableStatusUntilTheHeadersArrive() throws java.io.IOException {
+    MockTransport backend = MockTransport.ofConstant(200, "");
+    backend.scriptStream(503, "{\"error\":{\"type\":\"x\",\"message\":\"busy\"}}");
+    backend.scriptStream(200, "a;b\n1;2\n");
+    java.io.InputStream stream =
+        TestAsync.await(
+            client(backend, 2)
+                .dataset("d1")
+                .streamItems(DownloadItemsFormat.CSV, new DatasetDownloadOptions()));
+    assertEquals(
+        "a;b\n1;2\n", new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+    assertEquals(2, backend.calls, "the 503 is retried");
+  }
+
+  @Test
+  void logStreamRetriesARetryableStatusUntilTheHeadersArrive() throws java.io.IOException {
+    MockTransport backend = MockTransport.ofConstant(200, "");
+    backend.scriptStream(503, "{\"error\":{\"type\":\"x\",\"message\":\"busy\"}}");
+    backend.scriptStream(200, "log line\n");
+    java.io.InputStream stream = TestAsync.await(client(backend, 2).run("r1").log().stream());
+    assertEquals(
+        "log line\n", new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+    assertEquals(2, backend.calls, "the 503 is retried");
   }
 
   @Test

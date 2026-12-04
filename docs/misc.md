@@ -2,35 +2,67 @@
 
 ## Apify Store: `client.store()`
 
-Browse public Actors in the Apify Store. `client.store()` returns a `StoreCollectionClient`.
+Browse and search public Actors in Apify Store. `client.store()` returns a
+`StoreCollectionClient`. The API serves the Store in two ways, and the client has a method for each:
+`list` and `iterate` browse the whole Store in Store order, and `search` returns the Actors that
+match a query best.
 
 | Method | Description |
 |---|---|
 | `list(StoreListOptions)` | A page of Store Actors. Completes with `PaginationList<ActorStoreListItem>`. |
 | `iterate(StoreListOptions, Long chunkSize)` | A lazy `Flow.Publisher<ActorStoreListItem>` over all matches, fetching pages on demand. The options' `limit` caps the total number of rows read, which are the Actors yielded unless the API drops entries after counting them (`null`/unset or non-positive = all); `chunkSize` is the per-request page size (`null` = server default). |
+| `search(StoreSearchOptions)` | The Actors that match a query best, best match first, as a single page. Completes with `StoreSearchResult`. |
 
 `StoreListOptions` fields: `offset` (number of Actors to skip), `limit` (maximum number of Actors to
-return), `search` (full-text search query), `sortBy` (the sort field, e.g. `popularity`, `newest`),
-`category` (filter Actors by category), `username` (filter Actors by owner username), `pricingModel`
-(filter by pricing model: `FREE`, `PRICE_PER_DATASET_ITEM`, `PAY_PER_EVENT`; the deprecated rental model
-`FLAT_PRICE_PER_MONTH` is no longer listed),
-`includeUnrunnableActors` (include Actors the current user cannot run), `allowsAgenticUsers` (only
-Actors that allow agentic users), `responseFormat` (the response shape: `full` or `agent`).
+return; the API default and maximum is 1000), and the filters below. The API has no option to change
+the Store order.
+
+`StoreSearchOptions` takes the query in its constructor, which rejects a `null` or empty query,
+since the API answers an empty query with the Store listing. Its fields are `limit` (maximum number
+of Actors to return, a positive number; the API default and maximum is 100, and it reduces a larger
+value to 100, except with `includeInputSchema`: see below) and the filters below. There is no
+`offset`: the API ignores it for a search.
+
+Filters of both options types: `category` (filter by one or more category IDs such as `AI_AND_ML`,
+comma-separated and case-insensitive; an Actor must match all of them, and an unknown category fails
+with a `400` error), `username` (filter Actors by owner username), `pricingModel` (filter by pricing
+model: `FREE`, `PRICE_PER_DATASET_ITEM`, `PAY_PER_EVENT`), `includeUnrunnableActors` (by default,
+the API leaves out Actors that are not safe to run automatically, such as Actors of developers who
+have not passed identity verification; `true` includes them), `responseFormat` (the response shape:
+`full`, the default, or `agent`, a reduced field set for LLM consumers with `id`, `title`, `name`,
+`username`, `description`, `notice`, `badge`, `categories`, and minimal `stats`, so the other
+getters of `ActorStoreListItem` return `null`), `includeInputSchema` (add each Actor's compact
+`inputSchema`; the API then defaults `limit` to 10 and rejects a larger value with a `400` error).
+
+A search returns a single page of at most 100 Actors ranked by relevance. There is no next page, and
+the API does not report how many Actors match. `StoreSearchResult` therefore has only `getItems()`
+and `getLimit()`, the limit the API applied. When `getItems().size()` equals it, more Actors may
+match than were returned, so narrow the search with a more specific query or with `category`,
+`username`, or `pricingModel`. To go through the whole Store, use `list` or `iterate`.
 
 ```java
 // Publishers.collect() drains the whole publisher; fine here since `limit` already caps it.
 // To stop early without fetching further pages, subscribe with your own Flow.Subscriber instead
 // (request(1) at a time, cancel() once you have enough); see IterateStore.java in the examples.
 List<ActorStoreListItem> items =
-    Publishers.collect(client.store().iterate(new StoreListOptions().search("crawler").limit(20L), 10L))
+    Publishers.collect(client.store().iterate(new StoreListOptions().username("apify").limit(20L), 10L))
         .join();
 items.forEach(item -> System.out.println(item.getUsername() + "/" + item.getName()));
+
+// A search is one page of at most 100 Actors.
+StoreSearchResult found =
+    client.store().search(new StoreSearchOptions("crawler").limit(10L)).join();
+found.getItems().forEach(item -> System.out.println(item.getUsername() + "/" + item.getName()));
 ```
 
 `ActorStoreListItem` fields: `getId()`, `getName()`, `getUsername()`, `getTitle()`,
-`getDescription()`, `getStats()` (`ActorStats`; see [Actors](actors.md#actorclient)),
-`getCurrentPricingInfo()` (`PricingInfo`: `getPricingModel()`), `getPictureUrl()`,
-`getUserPictureUrl()`, `getUrl()`, `getReadmeSummary()`. Any field not covered by a typed getter is
+`getUserFullName()`, `getDescription()`, `getCategories()` (`List<String>` of category IDs),
+`getNotice()`, `getStats()` (`StoreActorStats`: `getTotalUsers()`, `getTotalRuns()`,
+`getTotalUsers7Days()`, `getTotalUsers30Days()`, `getTotalUsers90Days()`, `getActorReviewRating()`,
+`getActorReviewCount()`), `getCurrentPricingInfo()` (`PricingInfo`: `getPricingModel()`),
+`getIsVerified()` (whether the developer has a verified
+identity), `getBadge()`, `getPictureUrl()`, `getUserPictureUrl()`, `getUrl()`,
+`getReadmeSummary()`. Any field not covered by a typed getter is
 still available via the inherited `getExtra()` (see
 [the docs index](README.md#model-fields-and-unmodeled-data-getextra)).
 
@@ -94,7 +126,7 @@ Access a build's or run's log directly, or via `client.run(id).log()` / `client.
 |---|---|
 | `get()` / `get(LogOptions)` | The whole log as text. Completes with `Optional<String>` when addressed by an explicit id (`client.log(id)`); on `run.log()`/`build.log()` (no log id of its own), a 404 is ambiguous and throws `NotFoundError` instead; see [Fetching single resources](../README.md#fetching-single-resources). |
 | `getAsBytes()` / `getAsBytes(LogOptions)` | As `get()`, but completes with `Optional<byte[]>` (the raw bytes, not decoded as text). Same 404 handling as `get()`. |
-| `stream()` / `stream(LogOptions)` | A live `InputStream` over the log (for redirection). Completes with `InputStream`; throws on any error response, including a 404. |
+| `stream()` / `stream(LogOptions)` | A live `InputStream` over the log (for redirection). Completes with `InputStream`. The request is retried like any other, until the headers arrive; it throws on an error response that is not retried, or the last one once the retries run out, including a 404. |
 
 `LogOptions` fields: `raw(Boolean)`, `download(Boolean)`.
 

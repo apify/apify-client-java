@@ -19,7 +19,7 @@ builds) and a single build with `client.build(id)`.
 | `abort()` | Abort the build. Completes with `Build`. |
 | `delete()` | Delete the build. |
 | `waitForFinish(Long waitSecs)` | Poll until the build finishes (`null` waits indefinitely); see [the run equivalent](runs.md#runclient) for its 404 handling. Completes with `Build`. |
-| `getOpenApiDefinition()` | The build's OpenAPI definition. Completes with `Optional<JsonNode>`. |
+| `getOpenApiDefinition()` | The build's OpenAPI definition. Completes with `Optional<JsonNode>`. It needs an API token with access to the build, unless the Actor is public or the build's owner has general resource access set to "Anyone with ID can read"; otherwise the API answers `401` or `403`. |
 | `log()` | A `LogClient` for the build's log. |
 
 `Build` fields: `getId()`, `getActId()`, `getUserId()`, `getStatus()`, `getStartedAt()`,

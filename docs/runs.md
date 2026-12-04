@@ -73,8 +73,37 @@ Actor name and run id (looked up automatically). `StreamedLogOptions` customizes
 - `toLog(Consumer<String>)`: send each complete message to your own consumer instead of the
   default logger.
 - `prefix(String)`: override the auto-built prefix used by the default logger.
-- `fromStart(boolean)`: when `false`, skip log lines produced before redirection started
-  (default `true`).
+- `since(Instant)`: redirect only the log lines logged at that time or later (default: the whole
+  log). This can be useful for long-running Actors, such as Server Actors.
+
+If the log stream is cut off while the run is still going, for example because the run has logged
+nothing for several minutes, `StreamedLog` reopens it and continues after the last redirected
+message. The API cannot continue a log stream from a given point, so the reopened stream replays
+the whole log, and the messages already redirected are skipped.
+
+`StreamedLog.getLastRedirectedAt()` returns the timestamp of the last message redirected since the
+latest `start()` (empty before the first one); read it after `stop()` or `close()`, which deliver
+the last message. To continue a redirection in another process, for example after the Actor that
+redirects the log reboots, save it and pass it to `since`. With the saved timestamp itself,
+messages logged in the same millisecond come again, and with one millisecond added, those not
+redirected yet are dropped.
+
+```java
+RunClient runClient = client.run("RUN_ID");
+StreamedLog streamedLog = runClient.getStreamedLog().join();
+try (streamedLog) {
+  streamedLog.start().join();
+  runClient.waitForFinish(120L).join();
+}
+Instant lastRedirectedAt = streamedLog.getLastRedirectedAt().orElse(Instant.EPOCH);
+
+// Later, for example in another process, continue from that message.
+StreamedLogOptions resumedOptions = new StreamedLogOptions().since(lastRedirectedAt);
+try (StreamedLog resumed = runClient.getStreamedLog(resumedOptions).join()) {
+  resumed.start().join();
+  runClient.waitForFinish(120L).join();
+}
+```
 
 A run that has not logged anything yet (e.g. still queued for resources, see
 [`waitForResources`](actors.md#actorclient)) serves its log as a stream that ends at once;
@@ -97,7 +126,7 @@ waiting, and the reader ends once the consumer returns. `start()` throws until a
 RunClient runClient = client.run("RUN_ID");
 List<String> collected = new ArrayList<>();
 try (StreamedLog streamedLog =
-    runClient.getStreamedLog(new StreamedLogOptions().toLog(collected::add).fromStart(true)).join()) {
+    runClient.getStreamedLog(new StreamedLogOptions().toLog(collected::add)).join()) {
   streamedLog.start().join();
   runClient.waitForFinish(120L).join();
 }
