@@ -9,7 +9,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Updated to Apify OpenAPI specification `v2-2026-12-04T092717Z`. The spec changes are documentation-only (corrected 401 error examples), so no endpoint or model changed.
+- Updated to Apify OpenAPI specification `v2-2026-12-04T092717Z`.
 
 ## [0.15.0] - 2026-12-03
 
