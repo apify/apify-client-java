@@ -108,11 +108,7 @@ public final class UserPlan extends ApifyResource {
     return maxActorTaskCount;
   }
 
-  /**
-   * How many days unnamed storages and Actor runs are retained under this plan. On the Free plan
-   * the 10 most recent runs are kept for up to 4 months; paid plans can keep data longer or limit
-   * usage.
-   */
+  /** How many days unnamed storages and Actor runs are retained under this plan. */
   public Long getDataRetentionDays() {
     return dataRetentionDays;
   }

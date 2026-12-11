@@ -6,7 +6,7 @@ import com.apify.client.internal.QueryParams;
 public final class RunResurrectOptions {
   private String build;
   private Long memoryMbytes;
-  private Long timeoutSecs;
+  private Long runTimeoutSecs;
   private Long maxItems;
   private Double maxTotalChargeUsd;
   private Boolean restartOnError;
@@ -24,9 +24,20 @@ public final class RunResurrectOptions {
   }
 
   /** The run timeout in seconds. */
-  public RunResurrectOptions timeoutSecs(Long timeoutSecs) {
-    this.timeoutSecs = timeoutSecs;
+  public RunResurrectOptions runTimeoutSecs(Long runTimeoutSecs) {
+    this.runTimeoutSecs = runTimeoutSecs;
     return this;
+  }
+
+  /**
+   * Timeout for the run in seconds.
+   *
+   * @deprecated Use {@link #runTimeoutSecs(Long)}, which does not clash with the request timeout
+   *     that {@code timeoutSecs} means elsewhere.
+   */
+  @Deprecated
+  public RunResurrectOptions timeoutSecs(Long timeoutSecs) {
+    return runTimeoutSecs(timeoutSecs);
   }
 
   /** Maximum number of dataset items to charge (pay-per-result Actors). */
@@ -50,7 +61,7 @@ public final class RunResurrectOptions {
   void apply(QueryParams q) {
     q.addString("build", build)
         .addLong("memory", memoryMbytes)
-        .addLong("timeout", timeoutSecs)
+        .addLong("timeout", runTimeoutSecs)
         .addLong("maxItems", maxItems)
         .addDouble("maxTotalChargeUsd", maxTotalChargeUsd)
         .addBool("restartOnError", restartOnError);

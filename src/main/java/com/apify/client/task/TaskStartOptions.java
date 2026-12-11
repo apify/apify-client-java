@@ -3,6 +3,7 @@ package com.apify.client.task;
 import com.apify.client.actor.ActorStartOptions;
 import com.apify.client.internal.QueryParams;
 import com.apify.client.internal.ResourceContext;
+import com.apify.client.internal.RunStartSupport;
 import java.util.List;
 
 /**
@@ -17,7 +18,7 @@ import java.util.List;
 public final class TaskStartOptions {
   private String build;
   private Long memoryMbytes;
-  private Long timeoutSecs;
+  private Long runTimeoutSecs;
   private Long waitForFinish;
   private Long maxItems;
   private Double maxTotalChargeUsd;
@@ -38,9 +39,20 @@ public final class TaskStartOptions {
   }
 
   /** Timeout for the run in seconds (0 means no timeout). */
-  public TaskStartOptions timeoutSecs(Long timeoutSecs) {
-    this.timeoutSecs = timeoutSecs;
+  public TaskStartOptions runTimeoutSecs(Long runTimeoutSecs) {
+    this.runTimeoutSecs = runTimeoutSecs;
     return this;
+  }
+
+  /**
+   * Timeout for the run in seconds.
+   *
+   * @deprecated Use {@link #runTimeoutSecs(Long)}, which does not clash with the request timeout
+   *     that {@code timeoutSecs} means elsewhere.
+   */
+  @Deprecated
+  public TaskStartOptions timeoutSecs(Long timeoutSecs) {
+    return runTimeoutSecs(timeoutSecs);
   }
 
   /** Maximum seconds to wait server-side for the run to finish (max 60). */
@@ -103,12 +115,12 @@ public final class TaskStartOptions {
   void apply(QueryParams q) {
     q.addString("build", build)
         .addLong("memory", memoryMbytes)
-        .addLong("timeout", timeoutSecs)
+        .addLong("timeout", runTimeoutSecs)
         .addLong("waitForFinish", waitForFinish)
         .addLong("maxItems", maxItems)
         .addDouble("maxTotalChargeUsd", maxTotalChargeUsd)
         .addBool("restartOnError", restartOnError);
-    q.addString("webhooks", ActorStartOptions.encodeWebhooks(webhooks));
+    q.addString("webhooks", RunStartSupport.encodeWebhooks(webhooks));
   }
 
   /**

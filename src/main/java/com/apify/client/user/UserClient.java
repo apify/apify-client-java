@@ -61,7 +61,15 @@ public final class UserClient {
     return ctx.getResourceRequired("limits", new QueryParams(), JsonNode.class);
   }
 
-  /** Updates the user's account and usage limits. */
+  /**
+   * Updates the user's account and usage limits.
+   *
+   * @param newLimits the limits to change, as a JSON-serializable object or map. Supported fields:
+   *     {@code maxMonthlyUsageUsd} (number, the monthly usage limit in USD) and {@code
+   *     dataRetentionDays} (integer, the number of days after which unnamed storages and Actor runs
+   *     are deleted; on the Free plan the 10 most recent runs are kept for up to 4 months, and on
+   *     paid plans the value can be raised to keep data longer or lowered to limit usage)
+   */
   public CompletableFuture<Void> updateLimits(Object newLimits) {
     // The response body is not parsed: this call returns nothing.
     return ctx.putRaw(

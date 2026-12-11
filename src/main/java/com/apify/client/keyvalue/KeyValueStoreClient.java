@@ -41,12 +41,18 @@ public final class KeyValueStoreClient {
     this.ctx = ctx;
   }
 
-  /** Creates a client for a run's default key-value store (nested path only, no ID). */
+  /**
+   * Creates a client for a run's default key-value store (nested path only, no ID).
+   *
+   * @deprecated Internal factory that takes an internal type; it will be removed in a future major
+   *     version.
+   */
+  @Deprecated(forRemoval = true)
   public static KeyValueStoreClient nested(HttpClientCore http, String base, String subPath) {
     return nested(http, base, subPath, null);
   }
 
-  /** As {@link #nested(HttpClientCore, String, String)} but inheriting parent query params. */
+  /** Creates a client for a run's default key-value store, inheriting parent query params. */
   public static KeyValueStoreClient nested(
       HttpClientCore http, String base, String subPath, QueryParams inherited) {
     return new KeyValueStoreClient(

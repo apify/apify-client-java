@@ -63,12 +63,18 @@ public final class DatasetClient {
     this.ctx = ctx;
   }
 
-  /** Creates a dataset client for a run's default dataset (nested path only, no ID). */
+  /**
+   * Creates a client for a run's default dataset (nested path only, no ID).
+   *
+   * @deprecated Internal factory that takes an internal type; it will be removed in a future major
+   *     version.
+   */
+  @Deprecated(forRemoval = true)
   public static DatasetClient nested(HttpClientCore http, String base, String subPath) {
     return nested(http, base, subPath, null);
   }
 
-  /** As {@link #nested(HttpClientCore, String, String)} but inheriting parent query params. */
+  /** Creates a client for a run's default dataset, inheriting parent query params. */
   public static DatasetClient nested(
       HttpClientCore http, String base, String subPath, QueryParams inherited) {
     return new DatasetClient(

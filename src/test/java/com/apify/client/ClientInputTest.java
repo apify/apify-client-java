@@ -90,6 +90,17 @@ class ClientInputTest {
     assertEquals("{\"k\":\"v\"}", backend.lastBody);
   }
 
+  @Test
+  @SuppressWarnings("deprecation") // The deprecated alias must keep working.
+  void runTimeoutSecsAndItsDeprecatedAliasBothSetTheTimeoutQueryParameter() {
+    MockTransport backend = MockTransport.ofConstant(201, RUN_JSON);
+    client(backend).actor("a").start(Map.of(), new ActorStartOptions().runTimeoutSecs(30L)).join();
+    assertTrue(backend.lastUrl.contains("timeout=30"), backend.lastUrl);
+
+    client(backend).actor("a").start(Map.of(), new ActorStartOptions().timeoutSecs(45L)).join();
+    assertTrue(backend.lastUrl.contains("timeout=45"), backend.lastUrl);
+  }
+
   // ---- default headers -------------------------------------------------------------------------
 
   @Test

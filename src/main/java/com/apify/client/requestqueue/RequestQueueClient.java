@@ -56,12 +56,18 @@ public final class RequestQueueClient {
     this.clientKey = clientKey;
   }
 
-  /** Creates a client for a run's default request queue (nested path only, no ID). */
+  /**
+   * Creates a client for a run's default request queue (nested path only, no ID).
+   *
+   * @deprecated Internal factory that takes an internal type; it will be removed in a future major
+   *     version.
+   */
+  @Deprecated(forRemoval = true)
   public static RequestQueueClient nested(HttpClientCore http, String base, String subPath) {
     return nested(http, base, subPath, null);
   }
 
-  /** As {@link #nested(HttpClientCore, String, String)} but inheriting parent query params. */
+  /** Creates a client for a run's default request queue, inheriting parent query params. */
   public static RequestQueueClient nested(
       HttpClientCore http, String base, String subPath, QueryParams inherited) {
     return new RequestQueueClient(

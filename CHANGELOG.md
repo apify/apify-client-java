@@ -5,11 +5,18 @@ All notable changes to the Apify Java client are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.15.1] - 2026-12-11
+## [0.16.0] - 2026-12-11
+
+### Added
+
+- `runTimeoutSecs` on `ActorStartOptions`, `ActorCallOptions`, `TaskStartOptions`, `TaskCallOptions`, and `RunResurrectOptions`, the run timeout under the name the JS client uses.
+- Documented the `updateLimits` fields `maxMonthlyUsageUsd` and `dataRetentionDays`.
 
 ### Changed
 
 - Updated to Apify OpenAPI specification `v2-2026-12-11T101351Z`.
+- The `ActorStartOptions`, `ActorCallOptions`, `TaskStartOptions`, `TaskCallOptions`, and `RunResurrectOptions` `timeoutSecs` methods, the internal `ActorStartOptions.encodeWebhooks`, and the three-argument `nested` factories of `DatasetClient`, `KeyValueStoreClient`, and `RequestQueueClient` are deprecated for removal.
+- The integration test workflow also runs when `spotbugs-exclude.xml` or `src/test/resources-filtered/**` changes.
 
 ## [0.15.0] - 2026-12-03
 

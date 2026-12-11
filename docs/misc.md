@@ -73,7 +73,7 @@ still available via the inherited `getExtra()` (see
 | `get()` | Fetch the user. Completes with `Optional<User>` (public profile, plus private account details for `me()` or when a full-permission token of that user, or one that impersonates it, is used). |
 | `monthlyUsage()` / `monthlyUsage(String date)` | The user's monthly usage. `date` (any day within the target month, formatted `YYYY-MM-DD`) reports that month; `null`/empty reports the current month. Completes with `JsonNode`. |
 | `limits()` | The user's account and usage limits. Completes with `JsonNode`. |
-| `updateLimits(Object)` | Update the user's account and usage limits. Completes with no value (`CompletableFuture<Void>`). |
+| `updateLimits(Object)` | Update the user's account and usage limits. The argument is a JSON-serializable object or map with `maxMonthlyUsageUsd` (number, the monthly usage limit in USD) and `dataRetentionDays` (integer, the days after which unnamed storages and Actor runs are deleted; on the Free plan the 10 most recent runs are kept for up to 4 months, and on paid plans the value can be raised to keep data longer or lowered to limit usage). Completes with no value (`CompletableFuture<Void>`). |
 
 The usage/limits methods work on `me()` and on `user(id)` (`/v2/users/{userId}/usage/monthly` and
 `/v2/users/{userId}/limits`), subject to what the API token may access.
