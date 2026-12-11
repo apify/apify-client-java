@@ -10,13 +10,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - `runTimeoutSecs` on `ActorStartOptions`, `ActorCallOptions`, `TaskStartOptions`, `TaskCallOptions`, and `RunResurrectOptions`, the run timeout under the name the JS client uses.
-- Documented the `updateLimits` fields `maxMonthlyUsageUsd` and `dataRetentionDays`.
 
 ### Changed
 
 - Updated to Apify OpenAPI specification `v2-2026-12-11T101351Z`.
-- The `ActorStartOptions`, `ActorCallOptions`, `TaskStartOptions`, `TaskCallOptions`, and `RunResurrectOptions` `timeoutSecs` methods, the internal `ActorStartOptions.encodeWebhooks`, and the three-argument `nested` factories of `DatasetClient`, `KeyValueStoreClient`, and `RequestQueueClient` are deprecated for removal.
+- Documented the `updateLimits` fields `maxMonthlyUsageUsd` and `dataRetentionDays`.
 - The integration test workflow also runs when `spotbugs-exclude.xml` or `src/test/resources-filtered/**` changes.
+
+### Deprecated
+
+- The `timeoutSecs` methods of `ActorStartOptions`, `ActorCallOptions`, `TaskStartOptions`, `TaskCallOptions`, and `RunResurrectOptions`. Use `runTimeoutSecs`.
+- `ActorStartOptions.encodeWebhooks` and the three-argument `nested` factories of `DatasetClient`, `KeyValueStoreClient`, and `RequestQueueClient`, which are internal helpers. They will be removed in a future major version.
 
 ## [0.15.0] - 2026-12-03
 
