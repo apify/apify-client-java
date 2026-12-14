@@ -140,11 +140,12 @@ class ActorServerIntegrationTest extends IntegrationBase {
 
       assertEquals(200, response.statusCode());
       JsonNode echoed = response.bodyAs(JsonNode.class);
-      assertEquals("POST", echoed.get("method").asText());
-      assertEquals("/echo?q=apify", echoed.get("url").asText());
+      assertEquals("POST", echoed.get("method").asString());
+      assertEquals("/echo?q=apify", echoed.get("url").asString());
       assertEquals(
           Json.toTree(Map.of("limit", 5)),
-          Json.parse(echoed.get("body").asText().getBytes(StandardCharsets.UTF_8), JsonNode.class));
+          Json.parse(
+              echoed.get("body").asString().getBytes(StandardCharsets.UTF_8), JsonNode.class));
       // The platform consumes the client's token, so it never reaches the Actor's code.
       assertFalse(echoed.get("headers").has("x-apify-authorization"));
       assertFalse(echoed.get("headers").has("authorization"));
@@ -157,12 +158,16 @@ class ActorServerIntegrationTest extends IntegrationBase {
               .join();
       assertEquals(
           "Bearer actor-token",
-          withOwnAuthorization.bodyAs(JsonNode.class).get("headers").get("authorization").asText());
+          withOwnAuthorization
+              .bodyAs(JsonNode.class)
+              .get("headers")
+              .get("authorization")
+              .asString());
 
       ApiResponse errorResponse =
           server.request("/echo", new ActorServerRequestOptions().param("status", 404)).join();
       assertEquals(404, errorResponse.statusCode());
-      assertEquals("/echo?status=404", errorResponse.bodyAs(JsonNode.class).get("url").asText());
+      assertEquals("/echo?status=404", errorResponse.bodyAs(JsonNode.class).get("url").asString());
     } finally {
       client.actor(created.getId()).delete().join();
     }
