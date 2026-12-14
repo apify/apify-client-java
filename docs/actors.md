@@ -61,10 +61,10 @@ Actor created = client.actors().create(Map.of(
 
 `ActorStartOptions` fields (all optional): `build(String)` (the tag or number of the build to run,
 e.g. `latest`, `0.1.2`), `memoryMbytes(Long)` (memory in megabytes allocated for the run),
-`runTimeoutSecs(Long)` (run timeout in seconds; `0` means no timeout; `timeoutSecs(Long)` is a deprecated alias), `waitForFinish(Long)` (maximum
-seconds to wait server-side for the run to finish, max 60), `maxItems(Long)` (maximum dataset items
-to charge, pay-per-result Actors), `maxTotalChargeUsd(Double)` (maximum total charge in USD,
-pay-per-event Actors), `contentType(String)` (content type of the input body, defaults to
+`runTimeoutSecs(Long)` (run timeout in seconds; `0` means no timeout), `waitForFinish(Long)`
+(maximum seconds to wait server-side for the run to finish, max 60), `maxItems(Long)` (maximum
+dataset items to charge, pay-per-result Actors), `maxTotalChargeUsd(Double)` (maximum total charge
+in USD, pay-per-event Actors), `contentType(String)` (content type of the input body, defaults to
 `application/json`), `restartOnError(Boolean)` (restart the run if it fails),
 `forcePermissionLevel(String)` (override the Actor's permission level for this run:
 `LIMITED_PERMISSIONS`/`FULL_PERMISSIONS`), `webhooks(List<Object>)`, ad-hoc webhook definitions

@@ -15,12 +15,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Updated to Apify OpenAPI specification `v2-2026-12-11T143942Z`.
 - Documented the `updateLimits` fields `maxMonthlyUsageUsd` and `dataRetentionDays`.
-- The integration test workflow also runs when `spotbugs-exclude.xml` or `src/test/resources-filtered/**` changes.
 
 ### Deprecated
 
 - The `timeoutSecs` methods of `ActorStartOptions`, `ActorCallOptions`, `TaskStartOptions`, `TaskCallOptions`, and `RunResurrectOptions`. Use `runTimeoutSecs`.
-- `ActorStartOptions.encodeWebhooks` and the three-argument `nested` factories of `DatasetClient`, `KeyValueStoreClient`, and `RequestQueueClient`, which are internal helpers. They will be removed in a future major version.
+- `ActorStartOptions.encodeWebhooks`, an internal helper. It will be removed in a future major version.
 
 ## [0.15.0] - 2026-12-03
 

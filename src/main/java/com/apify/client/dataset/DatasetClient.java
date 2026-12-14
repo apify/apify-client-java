@@ -63,18 +63,12 @@ public final class DatasetClient {
     this.ctx = ctx;
   }
 
-  /**
-   * Creates a client for a run's default dataset (nested path only, no ID).
-   *
-   * @deprecated Internal factory that takes an internal type; it will be removed in a future major
-   *     version.
-   */
-  @Deprecated(forRemoval = true)
+  /** Creates a dataset client for a run's default dataset (nested path only, no ID). */
   public static DatasetClient nested(HttpClientCore http, String base, String subPath) {
     return nested(http, base, subPath, null);
   }
 
-  /** Creates a client for a run's default dataset, inheriting parent query params. */
+  /** As {@link #nested(HttpClientCore, String, String)} but inheriting parent query params. */
   public static DatasetClient nested(
       HttpClientCore http, String base, String subPath, QueryParams inherited) {
     return new DatasetClient(
@@ -199,12 +193,21 @@ public final class DatasetClient {
               result.setTotal(headerLong(resp, HEADER_PAGINATION_TOTAL, returned));
               result.setOffset(headerLong(resp, HEADER_PAGINATION_OFFSET, 0));
               result.setLimit(headerLong(resp, HEADER_PAGINATION_LIMIT, returned));
-              result.setScannedCount(scanned);
+              setScannedCountCompat(result, scanned);
               if (desc != null) {
                 result.setDesc(desc);
               }
               return result;
             });
+  }
+
+  /**
+   * Keeps filling the deprecated scanned-rows value so callers that still read {@link
+   * PaginationList#getScannedCount()} get it until it is removed.
+   */
+  @SuppressWarnings("deprecation")
+  private static void setScannedCountCompat(PaginationList<?> page, Long scanned) {
+    page.setScannedCount(scanned);
   }
 
   /**

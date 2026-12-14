@@ -23,7 +23,7 @@ public final class RunResurrectOptions {
     return this;
   }
 
-  /** The run timeout in seconds. */
+  /** The run timeout in seconds; if not set, the original run's timeout is used. */
   public RunResurrectOptions runTimeoutSecs(Long runTimeoutSecs) {
     this.runTimeoutSecs = runTimeoutSecs;
     return this;
@@ -32,8 +32,7 @@ public final class RunResurrectOptions {
   /**
    * Timeout for the run in seconds.
    *
-   * @deprecated Use {@link #runTimeoutSecs(Long)}, which does not clash with the request timeout
-   *     that {@code timeoutSecs} means elsewhere.
+   * @deprecated Renamed to {@link #runTimeoutSecs(Long)}, the name the JS client uses.
    */
   @Deprecated
   public RunResurrectOptions timeoutSecs(Long timeoutSecs) {

@@ -48,10 +48,9 @@ public final class ActorStartOptions {
   }
 
   /**
-   * Timeout for the run in seconds.
+   * Timeout for the run in seconds (0 means no timeout).
    *
-   * @deprecated Use {@link #runTimeoutSecs(Long)}, which does not clash with the request timeout
-   *     that {@code timeoutSecs} means elsewhere.
+   * @deprecated Renamed to {@link #runTimeoutSecs(Long)}, the name the JS client uses.
    */
   @Deprecated
   public ActorStartOptions timeoutSecs(Long timeoutSecs) {

@@ -16,8 +16,9 @@ module com.apify.client {
   requires java.compiler;
   // Jackson 3: tools.jackson.databind `requires transitive` both tools.jackson.core and
   // com.fasterxml.jackson.annotation, so this one line also makes those two modules' packages
-  // (JacksonException, TypeReference, the Jackson annotations, ...) readable here.
-  requires tools.jackson.databind;
+  // (JacksonException, TypeReference, the Jackson annotations, ...) readable here. It is
+  // transitive because JsonNode is part of the public API.
+  requires transitive tools.jackson.databind;
   requires org.slf4j;
   requires static com.aayushatharva.brotli4j;
   requires static com.github.luben.zstd_jni;
