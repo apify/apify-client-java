@@ -15,6 +15,11 @@ import tools.jackson.databind.JavaType;
 public final class ScheduleClient {
   private final ResourceContext ctx;
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public ScheduleClient(HttpClientCore http, String baseUrl, String id) {
     this.ctx = ResourceContext.single(http, baseUrl, ApiPaths.SCHEDULES, id);
   }

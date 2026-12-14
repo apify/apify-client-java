@@ -49,6 +49,6 @@ public final class StoreSearchOptions extends StoreFilterOptions<StoreSearchOpti
   /** Applies the query, the limit, and every filter as query parameters. */
   void apply(QueryParams q) {
     q.addString("search", search).addLong("limit", limit);
-    applyFilters(q);
+    applyStoreFilters(q);
   }
 }

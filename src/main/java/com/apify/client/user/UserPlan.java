@@ -108,7 +108,7 @@ public final class UserPlan extends ApifyResource {
     return maxActorTaskCount;
   }
 
-  /** How many days storage data is retained under this plan. */
+  /** How many days unnamed storages and Actor runs are retained under this plan. */
   public Long getDataRetentionDays() {
     return dataRetentionDays;
   }

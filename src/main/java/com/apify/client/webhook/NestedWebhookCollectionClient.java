@@ -10,6 +10,11 @@ import com.apify.client.internal.HttpClientCore;
  * exposed here.
  */
 public final class NestedWebhookCollectionClient extends AbstractWebhookCollectionClient {
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public NestedWebhookCollectionClient(HttpClientCore http, String baseUrl) {
     super(http, baseUrl);
   }

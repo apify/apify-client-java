@@ -33,9 +33,19 @@ public final class ActorCallOptions {
   }
 
   /** Timeout for the run in seconds (0 means no timeout). */
-  public ActorCallOptions timeoutSecs(Long timeoutSecs) {
-    startOptions.timeoutSecs(timeoutSecs);
+  public ActorCallOptions runTimeoutSecs(Long runTimeoutSecs) {
+    startOptions.runTimeoutSecs(runTimeoutSecs);
     return this;
+  }
+
+  /**
+   * Timeout for the run in seconds (0 means no timeout).
+   *
+   * @deprecated Renamed to {@link #runTimeoutSecs(Long)}, the name the JS client uses.
+   */
+  @Deprecated
+  public ActorCallOptions timeoutSecs(Long timeoutSecs) {
+    return runTimeoutSecs(timeoutSecs);
   }
 
   /** Maximum number of dataset items to charge (pay-per-result Actors). */

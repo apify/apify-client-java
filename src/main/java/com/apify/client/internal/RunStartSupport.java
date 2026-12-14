@@ -10,6 +10,8 @@ import com.apify.client.run.ActorRun;
 import com.apify.client.run.RunClient;
 import java.io.InputStream;
 import java.time.Duration;
+import java.util.Base64;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -31,6 +33,17 @@ import org.slf4j.LoggerFactory;
 public final class RunStartSupport {
 
   private static final Logger LOG = LoggerFactory.getLogger(RunStartSupport.class);
+
+  /**
+   * Encodes an ad-hoc webhooks list as base64-encoded JSON for the {@code webhooks} query
+   * parameter; returns {@code null} for a {@code null} list.
+   */
+  public static String encodeWebhooks(List<Object> webhooks) {
+    if (webhooks == null) {
+      return null;
+    }
+    return Base64.getEncoder().encodeToString(Json.toBytes(webhooks));
+  }
 
   /**
    * API error types the run-start endpoint returns while the account lacks the resources for the

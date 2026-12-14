@@ -77,8 +77,19 @@ public abstract class StoreFilterOptions<T extends StoreFilterOptions<T>> {
     return self();
   }
 
-  /** Applies every filter as a query parameter. */
+  /**
+   * Applies every filter as a query parameter.
+   *
+   * @deprecated Internal helper that takes a type outside the public API. It will be removed in a
+   *     future major version.
+   */
+  @Deprecated(forRemoval = true)
   public void applyFilters(QueryParams q) {
+    applyStoreFilters(q);
+  }
+
+  /** Applies every filter as a query parameter; the non-deprecated path for this package. */
+  void applyStoreFilters(QueryParams q) {
     q.addString("category", category)
         .addString("username", username)
         .addString("pricingModel", pricingModel)

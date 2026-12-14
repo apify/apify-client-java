@@ -33,9 +33,19 @@ public final class TaskCallOptions {
   }
 
   /** Timeout for the run in seconds (0 means no timeout). */
-  public TaskCallOptions timeoutSecs(Long timeoutSecs) {
-    startOptions.timeoutSecs(timeoutSecs);
+  public TaskCallOptions runTimeoutSecs(Long runTimeoutSecs) {
+    startOptions.runTimeoutSecs(runTimeoutSecs);
     return this;
+  }
+
+  /**
+   * Timeout for the run in seconds (0 means no timeout).
+   *
+   * @deprecated Renamed to {@link #runTimeoutSecs(Long)}, the name the JS client uses.
+   */
+  @Deprecated
+  public TaskCallOptions timeoutSecs(Long timeoutSecs) {
+    return runTimeoutSecs(timeoutSecs);
   }
 
   /** Maximum number of dataset items to charge (pay-per-result Actors). */

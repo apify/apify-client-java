@@ -8,6 +8,9 @@ on:
     paths:
       - '**/*.java'
       - 'pom.xml'
+      # Lint configuration and test resources the build reads without touching any Java file.
+      - 'spotbugs-exclude.xml'
+      - 'src/test/resources-filtered/**'
       # The "Test examples" step validates the in-documentation snippets, so doc changes must
       # re-run the workflow even though Markdown is not Java code.
       - 'docs/**'

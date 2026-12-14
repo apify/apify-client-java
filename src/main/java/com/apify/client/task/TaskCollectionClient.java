@@ -12,6 +12,11 @@ import java.util.concurrent.CompletableFuture;
 /** A client for the Actor task collection ({@code GET/POST /v2/actor-tasks}). */
 public final class TaskCollectionClient extends AbstractCollectionClient<Task, ListOptions> {
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public TaskCollectionClient(HttpClientCore http, String baseUrl) {
     super(
         ResourceContext.collection(http, baseUrl, ApiPaths.ACTOR_TASKS),

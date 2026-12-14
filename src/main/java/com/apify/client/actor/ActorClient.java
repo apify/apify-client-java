@@ -7,6 +7,7 @@ import com.apify.client.build.BuildCollectionClient;
 import com.apify.client.http.Timeout;
 import com.apify.client.internal.ApiPaths;
 import com.apify.client.internal.HttpClientCore;
+import com.apify.client.internal.Internals;
 import com.apify.client.internal.Json;
 import com.apify.client.internal.QueryParams;
 import com.apify.client.internal.ResourceContext;
@@ -43,6 +44,11 @@ public final class ActorClient {
   private final String id;
   private final ActorServerClient server;
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public ActorClient(ApifyClient root, HttpClientCore http, String baseUrl, String id) {
     this.root = root;
     this.http = http;
@@ -193,7 +199,7 @@ public final class ActorClient {
     HttpClientCore.WaitHold hold = ctx.http.waitHold(Timeout.SHORT, waitForFinish);
     params.addLong("waitForFinish", hold.waitForFinishSecs());
     return ctx.getResourceRequired("builds/default", params, Build.class, hold.timeout())
-        .thenApply(build -> new BuildClient(http, baseUrl, build.getId()));
+        .thenApply(build -> Internals.newBuildClient(http, baseUrl, build.getId()));
   }
 
   /**
@@ -208,7 +214,7 @@ public final class ActorClient {
    * Returns a client for the last run of this Actor, optionally filtered by status and/or origin.
    */
   public RunClient lastRun(LastRunOptions options) {
-    return RunClient.lastRun(root, http, ctx.subUrl(""), options);
+    return Internals.lastRun(root, http, ctx.subUrl(""), options);
   }
 
   /**
@@ -243,12 +249,12 @@ public final class ActorClient {
 
   /** A client for this Actor's build collection. */
   public BuildCollectionClient builds() {
-    return new BuildCollectionClient(http, ctx.subUrl(""), "builds");
+    return Internals.newBuildCollectionClient(http, ctx.subUrl(""), "builds");
   }
 
   /** A client for this Actor's run collection. */
   public RunCollectionClient runs() {
-    return new RunCollectionClient(http, ctx.subUrl(""), "runs");
+    return Internals.newRunCollectionClient(http, ctx.subUrl(""), "runs");
   }
 
   /** A client for a specific version of this Actor. */
@@ -265,6 +271,6 @@ public final class ActorClient {
    * A read-only client for this Actor's webhook collection ({@code GET /v2/actors/{id}/webhooks}).
    */
   public NestedWebhookCollectionClient webhooks() {
-    return new NestedWebhookCollectionClient(http, ctx.subUrl(""));
+    return Internals.newNestedWebhookCollectionClient(http, ctx.subUrl(""));
   }
 }

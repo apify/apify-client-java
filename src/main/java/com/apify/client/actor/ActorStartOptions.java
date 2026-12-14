@@ -1,9 +1,8 @@
 package com.apify.client.actor;
 
-import com.apify.client.internal.Json;
 import com.apify.client.internal.QueryParams;
 import com.apify.client.internal.ResourceContext;
-import java.util.Base64;
+import com.apify.client.internal.RunStartSupport;
 import java.util.List;
 
 /**
@@ -20,7 +19,7 @@ public final class ActorStartOptions {
 
   private String build;
   private Long memoryMbytes;
-  private Long timeoutSecs;
+  private Long runTimeoutSecs;
   private Long waitForFinish;
   private Long maxItems;
   private Double maxTotalChargeUsd;
@@ -43,9 +42,19 @@ public final class ActorStartOptions {
   }
 
   /** Timeout for the run in seconds (0 means no timeout). */
-  public ActorStartOptions timeoutSecs(Long timeoutSecs) {
-    this.timeoutSecs = timeoutSecs;
+  public ActorStartOptions runTimeoutSecs(Long runTimeoutSecs) {
+    this.runTimeoutSecs = runTimeoutSecs;
     return this;
+  }
+
+  /**
+   * Timeout for the run in seconds (0 means no timeout).
+   *
+   * @deprecated Renamed to {@link #runTimeoutSecs(Long)}, the name the JS client uses.
+   */
+  @Deprecated
+  public ActorStartOptions timeoutSecs(Long timeoutSecs) {
+    return runTimeoutSecs(timeoutSecs);
   }
 
   /** Maximum seconds to wait server-side for the run to finish (max 60). */
@@ -132,23 +141,24 @@ public final class ActorStartOptions {
   void apply(QueryParams q) {
     q.addString("build", build)
         .addLong("memory", memoryMbytes)
-        .addLong("timeout", timeoutSecs)
+        .addLong("timeout", runTimeoutSecs)
         .addLong("waitForFinish", waitForFinish)
         .addLong("maxItems", maxItems)
         .addDouble("maxTotalChargeUsd", maxTotalChargeUsd)
         .addBool("restartOnError", restartOnError)
         .addString("forcePermissionLevel", forcePermissionLevel);
-    q.addString("webhooks", encodeWebhooks(webhooks));
+    q.addString("webhooks", RunStartSupport.encodeWebhooks(webhooks));
   }
 
   /**
    * Encodes an ad-hoc webhooks list as base64-encoded JSON for the {@code webhooks} query
    * parameter; returns {@code null} for a {@code null} list.
+   *
+   * @deprecated Internal helper that was never meant to be called by users; it will be removed in a
+   *     future major version.
    */
+  @Deprecated(forRemoval = true)
   public static String encodeWebhooks(List<Object> webhooks) {
-    if (webhooks == null) {
-      return null;
-    }
-    return Base64.getEncoder().encodeToString(Json.toBytes(webhooks));
+    return RunStartSupport.encodeWebhooks(webhooks);
   }
 }

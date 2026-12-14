@@ -10,6 +10,11 @@ import java.util.concurrent.CompletableFuture;
  * NestedWebhookCollectionClient} instead.
  */
 public final class WebhookCollectionClient extends AbstractWebhookCollectionClient {
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public WebhookCollectionClient(HttpClientCore http, String baseUrl) {
     super(http, baseUrl);
   }

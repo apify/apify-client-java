@@ -35,7 +35,7 @@ Task task = client.tasks().create(Map.of(
 | `webhooks()` | Read-only nested webhook collection (`NestedWebhookCollectionClient`, `list` + `iterate`, no `create`). |
 
 `TaskStartOptions` mirrors `ActorStartOptions` but omits the Actor-only `contentType` and
-`forcePermissionLevel`: `build`, `memoryMbytes`, `timeoutSecs`, `waitForFinish`, `maxItems`,
+`forcePermissionLevel`: `build`, `memoryMbytes`, `runTimeoutSecs`, `waitForFinish`, `maxItems`,
 `maxTotalChargeUsd`, `restartOnError`, `webhooks`, `waitForResources` (see
 [`ActorStartOptions`](actors.md#actorclient)). `TaskCallOptions` mirrors `TaskStartOptions` in
 turn, but additionally omits `waitForFinish`: that field asks the API to hold the HTTP response

@@ -3,6 +3,7 @@ package com.apify.client.webhook;
 import com.apify.client.http.Timeout;
 import com.apify.client.internal.ApiPaths;
 import com.apify.client.internal.HttpClientCore;
+import com.apify.client.internal.Internals;
 import com.apify.client.internal.QueryParams;
 import com.apify.client.internal.ResourceContext;
 import java.util.Optional;
@@ -13,6 +14,11 @@ public final class WebhookClient {
   private final HttpClientCore http;
   private final ResourceContext ctx;
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public WebhookClient(HttpClientCore http, String baseUrl, String id) {
     this.http = http;
     this.ctx = ResourceContext.single(http, baseUrl, ApiPaths.WEBHOOKS, id);
@@ -41,6 +47,6 @@ public final class WebhookClient {
 
   /** A client for this webhook's dispatch collection. */
   public WebhookDispatchCollectionClient dispatches() {
-    return new WebhookDispatchCollectionClient(http, ctx.subUrl(""), "dispatches");
+    return Internals.newWebhookDispatchCollectionClient(http, ctx.subUrl(""), "dispatches");
   }
 }

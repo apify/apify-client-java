@@ -6,10 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.apify.client.actor.ActorCallOptions;
 import com.apify.client.actor.ActorStartOptions;
 import com.apify.client.run.ActorRun;
 import com.apify.client.run.RunListOptions;
+import com.apify.client.run.RunResurrectOptions;
 import com.apify.client.store.StoreListOptions;
+import com.apify.client.task.TaskCallOptions;
+import com.apify.client.task.TaskStartOptions;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
@@ -88,6 +92,66 @@ class ClientInputTest {
     MockTransport backend = MockTransport.ofConstant(201, RUN_JSON);
     client(backend).actor("a").start(Map.of("k", "v"), new ActorStartOptions()).join();
     assertEquals("{\"k\":\"v\"}", backend.lastBody);
+  }
+
+  @Test
+  @SuppressWarnings("deprecation") // The deprecated alias must keep working.
+  void runTimeoutSecsAndItsDeprecatedAliasBothSetTheTimeoutQueryParameter() {
+    MockTransport backend = MockTransport.ofConstant(201, RUN_JSON);
+    client(backend).actor("a").start(Map.of(), new ActorStartOptions().runTimeoutSecs(30L)).join();
+    assertTrue(backend.lastUrl.contains("timeout=30"), backend.lastUrl);
+
+    client(backend).actor("a").start(Map.of(), new ActorStartOptions().timeoutSecs(45L)).join();
+    assertTrue(backend.lastUrl.contains("timeout=45"), backend.lastUrl);
+  }
+
+  @Test
+  @SuppressWarnings("deprecation") // The deprecated alias must keep working.
+  void runTimeoutSecsAndItsAliasSetTheTimeoutOnTheOtherRunOptions() {
+    MockTransport backend = MockTransport.ofConstant(201, RUN_JSON);
+    ApifyClient client = client(backend);
+
+    client.task("t").start(Map.of(), new TaskStartOptions().runTimeoutSecs(31L)).join();
+    assertTrue(backend.lastUrl.contains("timeout=31"), backend.lastUrl);
+    client.task("t").start(Map.of(), new TaskStartOptions().timeoutSecs(32L)).join();
+    assertTrue(backend.lastUrl.contains("timeout=32"), backend.lastUrl);
+
+    client.run("r").resurrect(new RunResurrectOptions().runTimeoutSecs(33L)).join();
+    assertTrue(backend.lastUrl.contains("timeout=33"), backend.lastUrl);
+    client.run("r").resurrect(new RunResurrectOptions().timeoutSecs(34L)).join();
+    assertTrue(backend.lastUrl.contains("timeout=34"), backend.lastUrl);
+  }
+
+  @Test
+  @SuppressWarnings("deprecation") // The deprecated alias must keep working.
+  void runTimeoutSecsAndItsAliasSetTheTimeoutOnTheCallOptions() {
+    MockTransport backend = MockTransport.ofConstant(201, RUN_JSON);
+    ApifyClient client = client(backend);
+
+    client
+        .actor("a")
+        .call(Map.of(), new ActorCallOptions().disableLogStreaming().runTimeoutSecs(35L), 0L)
+        .join();
+    assertTrue(backend.urls.get(0).contains("timeout=35"), backend.urls.get(0));
+    client
+        .actor("a")
+        .call(Map.of(), new ActorCallOptions().disableLogStreaming().timeoutSecs(36L), 0L)
+        .join();
+    assertTrue(
+        backend.urls.stream().anyMatch(u -> u.contains("timeout=36")), backend.urls.toString());
+
+    client
+        .task("t")
+        .call(Map.of(), new TaskCallOptions().disableLogStreaming().runTimeoutSecs(37L), 0L)
+        .join();
+    assertTrue(
+        backend.urls.stream().anyMatch(u -> u.contains("timeout=37")), backend.urls.toString());
+    client
+        .task("t")
+        .call(Map.of(), new TaskCallOptions().disableLogStreaming().timeoutSecs(38L), 0L)
+        .join();
+    assertTrue(
+        backend.urls.stream().anyMatch(u -> u.contains("timeout=38")), backend.urls.toString());
   }
 
   // ---- default headers -------------------------------------------------------------------------

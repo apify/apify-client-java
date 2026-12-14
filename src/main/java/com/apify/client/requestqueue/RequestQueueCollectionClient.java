@@ -11,6 +11,11 @@ import java.util.concurrent.CompletableFuture;
 public final class RequestQueueCollectionClient
     extends AbstractCollectionClient<RequestQueue, StorageListOptions> {
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public RequestQueueCollectionClient(HttpClientCore http, String baseUrl) {
     super(
         ResourceContext.collection(http, baseUrl, ApiPaths.REQUEST_QUEUES),

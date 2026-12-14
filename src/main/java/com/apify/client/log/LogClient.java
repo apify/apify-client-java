@@ -17,6 +17,11 @@ import java.util.concurrent.CompletableFuture;
 public final class LogClient {
   private final ResourceContext ctx;
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public LogClient(HttpClientCore http, String baseUrl, String id) {
     this.ctx = ResourceContext.single(http, baseUrl, ApiPaths.LOGS, id);
   }
@@ -25,12 +30,24 @@ public final class LogClient {
     this.ctx = ctx;
   }
 
-  /** Creates a log client for a run's or build's nested log endpoint (e.g. {@code .../log}). */
+  /**
+   * Creates a log client for a run's or build's nested log endpoint (e.g. {@code .../log}).
+   *
+   * @deprecated Internal factory that takes a type outside the public API; obtain clients from the
+   *     parent client instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public static LogClient nested(HttpClientCore http, String base) {
     return nested(http, base, null);
   }
 
-  /** As {@link #nested(HttpClientCore, String)} but inheriting parent query params. */
+  /**
+   * As {@link #nested(HttpClientCore, String)} but inheriting parent query params.
+   *
+   * @deprecated Internal factory that takes a type outside the public API; obtain clients from the
+   *     parent client instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public static LogClient nested(HttpClientCore http, String base, QueryParams inherited) {
     return new LogClient(ResourceContext.nestedCollection(http, base, "log", inherited));
   }

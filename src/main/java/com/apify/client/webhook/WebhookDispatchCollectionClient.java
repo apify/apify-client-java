@@ -12,6 +12,11 @@ import com.apify.client.internal.ResourceContext;
 public final class WebhookDispatchCollectionClient
     extends AbstractCollectionClient<WebhookDispatch, ListOptions> {
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public WebhookDispatchCollectionClient(HttpClientCore http, String baseUrl, String resourcePath) {
     super(
         ResourceContext.collection(http, baseUrl, resourcePath),

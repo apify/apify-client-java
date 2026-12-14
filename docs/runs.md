@@ -219,5 +219,5 @@ client.run(System.getenv("ACTOR_RUN_ID")).charge(new RunChargeOptions("my-event"
 ```
 
 `MetamorphOptions` uses plain values `build(String)` and `contentType(String)`.
-`RunResurrectOptions` fields: `build(String)`, `memoryMbytes(Long)`, `timeoutSecs(Long)`,
+`RunResurrectOptions` fields: `build(String)`, `memoryMbytes(Long)`, `runTimeoutSecs(Long)`,
 `maxItems(Long)`, `maxTotalChargeUsd(Double)`, `restartOnError(Boolean)`.

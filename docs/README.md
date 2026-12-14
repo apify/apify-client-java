@@ -103,7 +103,7 @@ Jackson `JsonNode` (or accept an arbitrary `Object` serialized to JSON):
   `task(id).getInput()` client call listed above), and `ActorRun`, which carries two:
   `getPricingInfo()` and `getStorageIds()`.
 
-Navigate a `JsonNode` with `node.get("field")`, `node.path("a").asText()`, etc.
+Navigate a `JsonNode` with `node.get("field")`, `node.path("a").asString()`, etc.
 
 The request-queue lock/list operations (`listRequests`, `listAndLockHead`, `prolongRequestLock`,
 `unlockRequests`, `batchDeleteRequests`) return typed models (`RequestsList`,
