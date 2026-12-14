@@ -13,7 +13,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Updated to Apify OpenAPI specification `v2-2026-12-11T101351Z`.
+- Updated to Apify OpenAPI specification `v2-2026-12-11T143942Z`.
 - Documented the `updateLimits` fields `maxMonthlyUsageUsd` and `dataRetentionDays`.
 - The integration test workflow also runs when `spotbugs-exclude.xml` or `src/test/resources-filtered/**` changes.
 
