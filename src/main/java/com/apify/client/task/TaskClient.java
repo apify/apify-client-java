@@ -4,6 +4,7 @@ import com.apify.client.ApifyClient;
 import com.apify.client.http.Timeout;
 import com.apify.client.internal.ApiPaths;
 import com.apify.client.internal.HttpClientCore;
+import com.apify.client.internal.Internals;
 import com.apify.client.internal.Json;
 import com.apify.client.internal.QueryParams;
 import com.apify.client.internal.ResourceContext;
@@ -29,6 +30,11 @@ public final class TaskClient {
   private final HttpClientCore http;
   private final ResourceContext ctx;
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public TaskClient(ApifyClient root, HttpClientCore http, String baseUrl, String id) {
     this.root = root;
     this.http = http;
@@ -168,12 +174,12 @@ public final class TaskClient {
    * Returns a client for the last run of this task, optionally filtered by status and/or origin.
    */
   public RunClient lastRun(LastRunOptions options) {
-    return RunClient.lastRun(root, http, ctx.subUrl(""), options);
+    return Internals.lastRun(root, http, ctx.subUrl(""), options);
   }
 
   /** A client for this task's run collection. */
   public RunCollectionClient runs() {
-    return new RunCollectionClient(http, ctx.subUrl(""), "runs");
+    return Internals.newRunCollectionClient(http, ctx.subUrl(""), "runs");
   }
 
   /**
@@ -181,6 +187,6 @@ public final class TaskClient {
    * /v2/actor-tasks/{id}/webhooks}).
    */
   public NestedWebhookCollectionClient webhooks() {
-    return new NestedWebhookCollectionClient(http, ctx.subUrl(""));
+    return Internals.newNestedWebhookCollectionClient(http, ctx.subUrl(""));
   }
 }

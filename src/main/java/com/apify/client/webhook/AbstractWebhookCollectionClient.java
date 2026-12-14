@@ -4,6 +4,7 @@ import com.apify.client.ListOptions;
 import com.apify.client.PaginationList;
 import com.apify.client.internal.ApiPaths;
 import com.apify.client.internal.HttpClientCore;
+import com.apify.client.internal.Internals;
 import com.apify.client.internal.QueryParams;
 import com.apify.client.internal.ResourceContext;
 import java.util.concurrent.CompletableFuture;
@@ -25,7 +26,7 @@ abstract class AbstractWebhookCollectionClient {
   /** Lists webhooks. */
   public CompletableFuture<PaginationList<Webhook>> list(ListOptions options) {
     QueryParams params = new QueryParams();
-    options.apply(params);
+    Internals.apply(options, params);
     return ctx.listResource("", params, Webhook.class);
   }
 
@@ -42,6 +43,11 @@ abstract class AbstractWebhookCollectionClient {
   public Flow.Publisher<Webhook> iterate(ListOptions options, Long chunkSize) {
     ListOptions opts = options != null ? options : new ListOptions();
     return ctx.iterateResource(
-        "", opts.limitValue(), chunkSize, opts.offsetValue(), opts::applyFilters, Webhook.class);
+        "",
+        opts.limitValue(),
+        chunkSize,
+        opts.offsetValue(),
+        q -> Internals.applyFilters(opts, q),
+        Webhook.class);
   }
 }

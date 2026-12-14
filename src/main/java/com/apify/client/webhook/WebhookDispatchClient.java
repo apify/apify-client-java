@@ -11,6 +11,11 @@ import java.util.concurrent.CompletableFuture;
 public final class WebhookDispatchClient {
   private final ResourceContext ctx;
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public WebhookDispatchClient(HttpClientCore http, String baseUrl, String id) {
     this.ctx = ResourceContext.single(http, baseUrl, ApiPaths.WEBHOOK_DISPATCHES, id);
   }

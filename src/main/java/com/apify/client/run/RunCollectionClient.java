@@ -4,6 +4,7 @@ import com.apify.client.ListOptions;
 import com.apify.client.PaginationList;
 import com.apify.client.internal.AbstractCollectionClient;
 import com.apify.client.internal.HttpClientCore;
+import com.apify.client.internal.Internals;
 import com.apify.client.internal.QueryParams;
 import com.apify.client.internal.ResourceContext;
 import java.util.concurrent.CompletableFuture;
@@ -21,6 +22,11 @@ import java.util.concurrent.Flow;
  */
 public final class RunCollectionClient extends AbstractCollectionClient<ActorRun, ListOptions> {
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public RunCollectionClient(HttpClientCore http, String baseUrl, String resourcePath) {
     super(
         ResourceContext.collection(http, baseUrl, resourcePath), ActorRun.class, ListOptions::new);
@@ -34,7 +40,7 @@ public final class RunCollectionClient extends AbstractCollectionClient<ActorRun
       ListOptions options, RunListOptions filter) {
     QueryParams params = new QueryParams();
     if (options != null) {
-      options.apply(params);
+      Internals.apply(options, params);
     }
     if (filter != null) {
       filter.apply(params);
@@ -64,7 +70,7 @@ public final class RunCollectionClient extends AbstractCollectionClient<ActorRun
         chunkSize,
         opts.offsetValue(),
         p -> {
-          opts.applyFilters(p);
+          Internals.applyFilters(opts, p);
           if (filter != null) {
             filter.apply(p);
           }

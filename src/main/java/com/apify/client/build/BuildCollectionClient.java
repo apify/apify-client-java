@@ -11,6 +11,11 @@ import com.apify.client.internal.ResourceContext;
  */
 public final class BuildCollectionClient extends AbstractCollectionClient<Build, ListOptions> {
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public BuildCollectionClient(HttpClientCore http, String baseUrl, String resourcePath) {
     super(ResourceContext.collection(http, baseUrl, resourcePath), Build.class, ListOptions::new);
   }

@@ -23,6 +23,11 @@ public final class UserClient {
 
   private final ResourceContext ctx;
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public UserClient(HttpClientCore http, String baseUrl, String id) {
     this.ctx = ResourceContext.single(http, baseUrl, ApiPaths.USERS, id);
   }

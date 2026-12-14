@@ -15,11 +15,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Updated to Apify OpenAPI specification `v2-2026-12-11T143942Z`.
 - Documented the `updateLimits` fields `maxMonthlyUsageUsd` and `dataRetentionDays`.
+- `module-info.java` now declares `requires transitive tools.jackson.databind`, because `JsonNode` is part of the public API. Module-path users no longer need their own `requires` for it.
 
 ### Deprecated
 
 - The `timeoutSecs` methods of `ActorStartOptions`, `ActorCallOptions`, `TaskStartOptions`, `TaskCallOptions`, and `RunResurrectOptions`. Use `runTimeoutSecs`.
-- `ActorStartOptions.encodeWebhooks`, an internal helper. It will be removed in a future major version.
+- `ActorStartOptions.encodeWebhooks` and every public constructor, `nested` factory, `RunClient.lastRun` and `apply`/`applyFilters` method that takes an internal type (`HttpClientCore`, `QueryParams`). Obtain clients from `ApifyClient`. They will be removed in a future major version.
 
 ## [0.15.0] - 2026-12-03
 

@@ -12,6 +12,11 @@ import java.util.concurrent.CompletableFuture;
 public final class ScheduleCollectionClient
     extends AbstractCollectionClient<Schedule, ListOptions> {
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public ScheduleCollectionClient(HttpClientCore http, String baseUrl) {
     super(
         ResourceContext.collection(http, baseUrl, ApiPaths.SCHEDULES),

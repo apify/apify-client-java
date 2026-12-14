@@ -10,6 +10,7 @@ import com.apify.client.http.DefaultHttpTransport;
 import com.apify.client.http.Timeout;
 import com.apify.client.internal.ApiPaths;
 import com.apify.client.internal.HttpClientCore;
+import com.apify.client.internal.Internals;
 import com.apify.client.keyvalue.KeyValueStoreClient;
 import com.apify.client.keyvalue.KeyValueStoreCollectionClient;
 import com.apify.client.log.LogClient;
@@ -128,140 +129,140 @@ public final class ApifyClient {
 
   /** A client for the Actor collection (list &amp; create Actors). */
   public ActorCollectionClient actors() {
-    return new ActorCollectionClient(http, baseUrl);
+    return Internals.newActorCollectionClient(http, baseUrl);
   }
 
   /** A client for a specific Actor, addressed by ID or {@code username~name}. */
   public ActorClient actor(String id) {
-    return new ActorClient(this, http, baseUrl, id);
+    return Internals.newActorClient(this, http, baseUrl, id);
   }
 
   // ----- Build accessors -----------------------------------------------------
 
   /** A client for the Actor build collection (list builds). */
   public BuildCollectionClient builds() {
-    return new BuildCollectionClient(http, baseUrl, ApiPaths.ACTOR_BUILDS);
+    return Internals.newBuildCollectionClient(http, baseUrl, ApiPaths.ACTOR_BUILDS);
   }
 
   /** A client for a specific Actor build. */
   public BuildClient build(String id) {
-    return new BuildClient(http, baseUrl, id);
+    return Internals.newBuildClient(http, baseUrl, id);
   }
 
   // ----- Run accessors -------------------------------------------------------
 
   /** A client for the Actor run collection (list runs). */
   public RunCollectionClient runs() {
-    return new RunCollectionClient(http, baseUrl, ApiPaths.ACTOR_RUNS);
+    return Internals.newRunCollectionClient(http, baseUrl, ApiPaths.ACTOR_RUNS);
   }
 
   /** A client for a specific Actor run. */
   public RunClient run(String id) {
-    return new RunClient(this, http, baseUrl, ApiPaths.ACTOR_RUNS, id);
+    return Internals.newRunClient(this, http, baseUrl, ApiPaths.ACTOR_RUNS, id);
   }
 
   // ----- Dataset accessors ---------------------------------------------------
 
   /** A client for the dataset collection (list &amp; get-or-create datasets). */
   public DatasetCollectionClient datasets() {
-    return new DatasetCollectionClient(http, baseUrl);
+    return Internals.newDatasetCollectionClient(http, baseUrl);
   }
 
   /** A client for a specific dataset, addressed by ID or name. */
   public DatasetClient dataset(String id) {
-    return new DatasetClient(http, baseUrl, id, publicBaseUrl);
+    return Internals.newDatasetClient(http, baseUrl, id, publicBaseUrl);
   }
 
   // ----- Key-value store accessors -------------------------------------------
 
   /** A client for the key-value store collection. */
   public KeyValueStoreCollectionClient keyValueStores() {
-    return new KeyValueStoreCollectionClient(http, baseUrl);
+    return Internals.newKeyValueStoreCollectionClient(http, baseUrl);
   }
 
   /** A client for a specific key-value store, addressed by ID or name. */
   public KeyValueStoreClient keyValueStore(String id) {
-    return new KeyValueStoreClient(http, baseUrl, id, publicBaseUrl);
+    return Internals.newKeyValueStoreClient(http, baseUrl, id, publicBaseUrl);
   }
 
   // ----- Request queue accessors ---------------------------------------------
 
   /** A client for the request queue collection. */
   public RequestQueueCollectionClient requestQueues() {
-    return new RequestQueueCollectionClient(http, baseUrl);
+    return Internals.newRequestQueueCollectionClient(http, baseUrl);
   }
 
   /** A client for a specific request queue, addressed by ID or name. */
   public RequestQueueClient requestQueue(String id) {
-    return new RequestQueueClient(http, baseUrl, id);
+    return Internals.newRequestQueueClient(http, baseUrl, id);
   }
 
   // ----- Task accessors ------------------------------------------------------
 
   /** A client for the Actor task collection (list &amp; create tasks). */
   public TaskCollectionClient tasks() {
-    return new TaskCollectionClient(http, baseUrl);
+    return Internals.newTaskCollectionClient(http, baseUrl);
   }
 
   /** A client for a specific Actor task. */
   public TaskClient task(String id) {
-    return new TaskClient(this, http, baseUrl, id);
+    return Internals.newTaskClient(this, http, baseUrl, id);
   }
 
   // ----- Schedule accessors --------------------------------------------------
 
   /** A client for the schedule collection (list &amp; create schedules). */
   public ScheduleCollectionClient schedules() {
-    return new ScheduleCollectionClient(http, baseUrl);
+    return Internals.newScheduleCollectionClient(http, baseUrl);
   }
 
   /** A client for a specific schedule. */
   public ScheduleClient schedule(String id) {
-    return new ScheduleClient(http, baseUrl, id);
+    return Internals.newScheduleClient(http, baseUrl, id);
   }
 
   // ----- Webhook accessors ---------------------------------------------------
 
   /** A client for the webhook collection (list &amp; create webhooks). */
   public WebhookCollectionClient webhooks() {
-    return new WebhookCollectionClient(http, baseUrl);
+    return Internals.newWebhookCollectionClient(http, baseUrl);
   }
 
   /** A client for a specific webhook. */
   public WebhookClient webhook(String id) {
-    return new WebhookClient(http, baseUrl, id);
+    return Internals.newWebhookClient(http, baseUrl, id);
   }
 
   /** A client for the webhook dispatch collection. */
   public WebhookDispatchCollectionClient webhookDispatches() {
-    return new WebhookDispatchCollectionClient(http, baseUrl, ApiPaths.WEBHOOK_DISPATCHES);
+    return Internals.newWebhookDispatchCollectionClient(http, baseUrl, ApiPaths.WEBHOOK_DISPATCHES);
   }
 
   /** A client for a specific webhook dispatch. */
   public WebhookDispatchClient webhookDispatch(String id) {
-    return new WebhookDispatchClient(http, baseUrl, id);
+    return Internals.newWebhookDispatchClient(http, baseUrl, id);
   }
 
   // ----- Misc accessors ------------------------------------------------------
 
   /** A client for browsing Apify Store. */
   public StoreCollectionClient store() {
-    return new StoreCollectionClient(http, baseUrl);
+    return Internals.newStoreCollectionClient(http, baseUrl);
   }
 
   /** A client for accessing a build's or run's log. */
   public LogClient log(String buildOrRunId) {
-    return new LogClient(http, baseUrl, buildOrRunId);
+    return Internals.newLogClient(http, baseUrl, buildOrRunId);
   }
 
   /** A client for the current user ({@code /users/me}). */
   public UserClient me() {
-    return new UserClient(http, baseUrl, UserClient.ME);
+    return Internals.newUserClient(http, baseUrl, UserClient.ME);
   }
 
   /** A client for a specific user by ID or username. */
   public UserClient user(String id) {
-    return new UserClient(http, baseUrl, id);
+    return Internals.newUserClient(http, baseUrl, id);
   }
 
   /**

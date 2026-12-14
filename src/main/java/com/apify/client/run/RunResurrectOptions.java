@@ -30,7 +30,7 @@ public final class RunResurrectOptions {
   }
 
   /**
-   * Timeout for the run in seconds.
+   * The run timeout in seconds; if not set, the original run's timeout is used.
    *
    * @deprecated Renamed to {@link #runTimeoutSecs(Long)}, the name the JS client uses.
    */

@@ -22,7 +22,13 @@ import java.util.concurrent.atomic.AtomicLong;
 public final class KeyValueStoreClient {
   private final ResourceContext ctx;
 
-  /** Creates a client for a store addressed by ID or name, reached only through the API host. */
+  /**
+   * Creates a client for a store addressed by ID or name, reached only through the API host.
+   *
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public KeyValueStoreClient(HttpClientCore http, String baseUrl, String id) {
     this(ResourceContext.single(http, baseUrl, ApiPaths.KEY_VALUE_STORES, id));
   }
@@ -30,7 +36,11 @@ public final class KeyValueStoreClient {
   /**
    * Creates a client for a store addressed by ID or name, whose public record/list URLs are built
    * against {@code publicBaseUrl} instead of {@code baseUrl}.
+   *
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
    */
+  @Deprecated(forRemoval = true)
   public KeyValueStoreClient(HttpClientCore http, String baseUrl, String id, String publicBaseUrl) {
     this(
         ResourceContext.single(http, baseUrl, ApiPaths.KEY_VALUE_STORES, id)
@@ -41,12 +51,24 @@ public final class KeyValueStoreClient {
     this.ctx = ctx;
   }
 
-  /** Creates a client for a run's default key-value store (nested path only, no ID). */
+  /**
+   * Creates a client for a run's default key-value store (nested path only, no ID).
+   *
+   * @deprecated Internal factory that takes a type outside the public API; obtain clients from the
+   *     parent client instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public static KeyValueStoreClient nested(HttpClientCore http, String base, String subPath) {
     return nested(http, base, subPath, null);
   }
 
-  /** As {@link #nested(HttpClientCore, String, String)} but inheriting parent query params. */
+  /**
+   * As {@link #nested(HttpClientCore, String, String)} but inheriting parent query params.
+   *
+   * @deprecated Internal factory that takes a type outside the public API; obtain clients from the
+   *     parent client instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public static KeyValueStoreClient nested(
       HttpClientCore http, String base, String subPath, QueryParams inherited) {
     return new KeyValueStoreClient(

@@ -42,7 +42,13 @@ public final class DatasetClient {
   private final HttpClientCore http;
   private final ResourceContext ctx;
 
-  /** Creates a client for a dataset addressed by ID or name, reached only through the API host. */
+  /**
+   * Creates a client for a dataset addressed by ID or name, reached only through the API host.
+   *
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public DatasetClient(HttpClientCore http, String baseUrl, String id) {
     this(http, ResourceContext.single(http, baseUrl, ApiPaths.DATASETS, id));
   }
@@ -50,7 +56,11 @@ public final class DatasetClient {
   /**
    * Creates a client for a dataset addressed by ID or name, whose {@code createItemsPublicUrl}
    * builds URLs against {@code publicBaseUrl} instead of {@code baseUrl}.
+   *
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
    */
+  @Deprecated(forRemoval = true)
   public DatasetClient(HttpClientCore http, String baseUrl, String id, String publicBaseUrl) {
     this(
         http,
@@ -63,12 +73,24 @@ public final class DatasetClient {
     this.ctx = ctx;
   }
 
-  /** Creates a dataset client for a run's default dataset (nested path only, no ID). */
+  /**
+   * Creates a dataset client for a run's default dataset (nested path only, no ID).
+   *
+   * @deprecated Internal factory that takes a type outside the public API; obtain clients from the
+   *     parent client instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public static DatasetClient nested(HttpClientCore http, String base, String subPath) {
     return nested(http, base, subPath, null);
   }
 
-  /** As {@link #nested(HttpClientCore, String, String)} but inheriting parent query params. */
+  /**
+   * As {@link #nested(HttpClientCore, String, String)} but inheriting parent query params.
+   *
+   * @deprecated Internal factory that takes a type outside the public API; obtain clients from the
+   *     parent client instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public static DatasetClient nested(
       HttpClientCore http, String base, String subPath, QueryParams inherited) {
     return new DatasetClient(

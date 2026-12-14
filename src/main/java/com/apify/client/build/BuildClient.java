@@ -3,6 +3,7 @@ package com.apify.client.build;
 import com.apify.client.http.Timeout;
 import com.apify.client.internal.ApiPaths;
 import com.apify.client.internal.HttpClientCore;
+import com.apify.client.internal.Internals;
 import com.apify.client.internal.Json;
 import com.apify.client.internal.QueryParams;
 import com.apify.client.internal.ResourceContext;
@@ -16,6 +17,11 @@ public final class BuildClient {
   private final HttpClientCore http;
   private final ResourceContext ctx;
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public BuildClient(HttpClientCore http, String baseUrl, String id) {
     this.http = http;
     this.ctx = ResourceContext.single(http, baseUrl, ApiPaths.ACTOR_BUILDS, id);
@@ -76,6 +82,6 @@ public final class BuildClient {
 
   /** A client for accessing this build's log. */
   public LogClient log() {
-    return LogClient.nested(http, ctx.subUrl(""));
+    return Internals.nestedLog(http, ctx.subUrl(""));
   }
 }

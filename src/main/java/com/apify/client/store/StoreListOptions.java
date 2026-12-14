@@ -45,9 +45,14 @@ public final class StoreListOptions extends StoreFilterOptions<StoreListOptions>
     return offset;
   }
 
+  /**
+   * @deprecated Internal helper that takes a type outside the public API. It will be removed in a
+   *     future major version.
+   */
   @Override
+  @Deprecated(forRemoval = true)
   public void apply(QueryParams q) {
     q.addLong("offset", offset).addLong("limit", limit);
-    applyFilters(q);
+    applyStoreFilters(q);
   }
 }

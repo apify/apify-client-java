@@ -324,8 +324,8 @@ public final class ActorServerClient {
   private static Optional<String> taggedBuildId(Actor actor, String buildRef) {
     JsonNode tagged = actor.getTaggedBuilds();
     JsonNode buildId = tagged == null ? null : tagged.path(buildRef).path("buildId");
-    return buildId != null && buildId.isTextual()
-        ? Optional.of(buildId.asText())
+    return buildId != null && buildId.isString()
+        ? Optional.of(buildId.asString())
         : Optional.empty();
   }
 

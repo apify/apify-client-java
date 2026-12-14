@@ -7,6 +7,7 @@ import com.apify.client.http.Timeout;
 import com.apify.client.internal.AsyncPaginatedPublisher;
 import com.apify.client.internal.CancellableFuture;
 import com.apify.client.internal.HttpClientCore;
+import com.apify.client.internal.Internals;
 import com.apify.client.internal.Json;
 import com.apify.client.internal.QueryParams;
 import com.apify.client.internal.ResourceContext;
@@ -48,6 +49,11 @@ public final class RunClient {
   private final ResourceContext ctx;
   private final String id;
 
+  /**
+   * @deprecated Internal constructor that takes a type outside the public API; obtain clients from
+   *     {@link com.apify.client.ApifyClient} instead. It will be removed in a future major version.
+   */
+  @Deprecated(forRemoval = true)
   public RunClient(
       ApifyClient root, HttpClientCore http, String baseUrl, String resourcePath, String id) {
     this(root, ResourceContext.single(http, baseUrl, resourcePath, id), id);
@@ -62,7 +68,11 @@ public final class RunClient {
   /**
    * Builds a {@code RunClient} for a {@code runs/last} accessor of an Actor or task, with the
    * {@code status} and {@code origin} filters of {@code options} sent on every call.
+   *
+   * @deprecated Internal factory that takes a type outside the public API; obtain clients from the
+   *     parent client instead. It will be removed in a future major version.
    */
+  @Deprecated(forRemoval = true)
   public static RunClient lastRun(
       ApifyClient root, HttpClientCore http, String parentUrl, LastRunOptions options) {
     ResourceContext ctx = ResourceContext.single(http, parentUrl, "runs", "last");
@@ -229,7 +239,7 @@ public final class RunClient {
 
   /** A client for this run's default dataset. */
   public DatasetClient dataset() {
-    return DatasetClient.nested(ctx.http, ctx.subUrl(""), "dataset", ctx.baseParams);
+    return Internals.nestedDataset(ctx.http, ctx.subUrl(""), "dataset", ctx.baseParams);
   }
 
   /** Default number of dataset rows requested per API call by {@link #iterateDatasetItems}. */
@@ -288,17 +298,18 @@ public final class RunClient {
 
   /** A client for this run's default key-value store. */
   public KeyValueStoreClient keyValueStore() {
-    return KeyValueStoreClient.nested(ctx.http, ctx.subUrl(""), "key-value-store", ctx.baseParams);
+    return Internals.nestedKeyValueStore(
+        ctx.http, ctx.subUrl(""), "key-value-store", ctx.baseParams);
   }
 
   /** A client for this run's default request queue. */
   public RequestQueueClient requestQueue() {
-    return RequestQueueClient.nested(ctx.http, ctx.subUrl(""), "request-queue", ctx.baseParams);
+    return Internals.nestedRequestQueue(ctx.http, ctx.subUrl(""), "request-queue", ctx.baseParams);
   }
 
   /** A client for accessing this run's log. */
   public LogClient log() {
-    return LogClient.nested(ctx.http, ctx.subUrl(""), ctx.baseParams);
+    return Internals.nestedLog(ctx.http, ctx.subUrl(""), ctx.baseParams);
   }
 
   /** Logger name used by the default log-redirection destination. */

@@ -44,7 +44,12 @@ public final class ListOptions implements ListOptionsLike {
     return limit;
   }
 
+  /**
+   * @deprecated Internal helper that takes a type outside the public API. It will be removed in a
+   *     future major version.
+   */
   @Override
+  @Deprecated(forRemoval = true)
   public void apply(QueryParams q) {
     q.addLong("offset", offset).addLong("limit", limit);
     applyFilters(q);
@@ -52,8 +57,12 @@ public final class ListOptions implements ListOptionsLike {
 
   /**
    * Applies every filter except {@code offset}/{@code limit}, which the iterator drives per page.
+   *
+   * @deprecated Internal helper that takes a type outside the public API. It will be removed in a
+   *     future major version.
    */
   @Override
+  @Deprecated(forRemoval = true)
   public void applyFilters(QueryParams q) {
     q.addBool("desc", desc);
   }
