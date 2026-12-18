@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.apify.client.actor.Actor;
 import com.apify.client.actor.ActorStandby;
 import com.apify.client.build.ActorDefinition;
 import com.apify.client.build.Build;
@@ -47,6 +48,26 @@ class NestedDtoForwardCompatTest {
     assertEquals(3L, stats.getMigrationCount());
     assertEquals(2L, stats.getRebootCount());
     assertEquals("x", stats.getExtra().get("someFutureStatField"));
+  }
+
+  @Test
+  void actorModelsStoreListingFieldsAndKeepsUnknownFields() {
+    Actor listed =
+        parse(
+            "{\"id\":\"a1\",\"isListed\":true,\"listedAt\":\"2026-03-02T10:15:00.000Z\","
+                + "\"delistedAt\":\"2026-04-01T08:00:00.000Z\",\"someFutureActorField\":1}",
+            Actor.class);
+
+    assertEquals(Boolean.TRUE, listed.getIsListed());
+    assertEquals(Instant.parse("2026-03-02T10:15:00.000Z"), listed.getListedAt());
+    assertEquals(Instant.parse("2026-04-01T08:00:00.000Z"), listed.getDelistedAt());
+    assertEquals(1, listed.getExtra().get("someFutureActorField"));
+
+    Actor pending = parse("{\"id\":\"a2\",\"isListed\":null}", Actor.class);
+    assertNull(pending.getIsListed());
+
+    Actor delisted = parse("{\"id\":\"a3\",\"isListed\":false}", Actor.class);
+    assertEquals(Boolean.FALSE, delisted.getIsListed());
   }
 
   @Test

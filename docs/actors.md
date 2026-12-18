@@ -101,16 +101,19 @@ System.out.println(run.getStatus());
 `getTotalBuilds()`/`getTotalRuns()`/`getTotalUsers()`/`getTotalUsers7Days()`/
 `getTotalUsers30Days()`/`getTotalUsers90Days()`/`getTotalMetamorphs()` as `Long`,
 `getLastRunStartedAt()` as `Instant`), `getVersions()` (`List<ActorVersion>`),
-`getPricingInfos()` (`List<JsonNode>`; shape depends on pricing model), `getDefaultRunOptions()`
+`getPricingInfos()` (`List<JsonNode>`; shape depends on pricing model; tiered prices always
+include `FREE`, `BRONZE`, `SILVER`, and `GOLD`, and `PLATINUM` and `DIAMOND` only for the Actor
+owner, users who may modify its prices, or users on those tiers), `getDefaultRunOptions()`
 (`ActorDefaultRunOptions`: `getBuild()`, `getTimeoutSecs()`/`getMemoryMbytes()` as `Long`,
 `getRestartOnError()` as `Boolean`), `getTaggedBuilds()` (`JsonNode`; dynamic tag-name keys),
-`getIsDeprecated()` (`Boolean`), `getDeploymentKey()`, `getSeoTitle()`, `getSeoDescription()`,
-`getCategories()` (`List<String>`), `getStandbyUrl()` (the URL of the Actor's server, `null` unless
-Standby mode is enabled), `getActorStandby()` (`ActorStandby`, from
+`getIsDeprecated()` (`Boolean`), `getIsListed()` (`Boolean`; `null` while the Store listing is
+pending), `getListedAt()`/`getDelistedAt()` (`Instant`; the last time the Actor was listed in or
+delisted from Apify Store, and neither clears the other), `getDeploymentKey()`, `getSeoTitle()`,
+`getSeoDescription()`, `getCategories()` (`List<String>`), `getStandbyUrl()` (the URL of the
+Actor's server, `null` unless Standby mode is enabled), `getActorStandby()` (`ActorStandby`, from
 `com.apify.client.actor`, nullable; see [Tasks](tasks.md) for its field list; only on `Actor` does
-it additionally expose
-`getIsEnabled()`), `getActorPermissionLevel()` (e.g. `"OWNER"`), plus `getExtra()` for any
-unmodelled fields.
+it additionally expose `getIsEnabled()`), `getActorPermissionLevel()` (e.g. `"OWNER"`), plus
+`getExtra()` for any unmodelled fields.
 
 ## Server Actors
 
