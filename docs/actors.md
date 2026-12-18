@@ -109,11 +109,11 @@ owner, users who may modify its prices, or users on those tiers), `getDefaultRun
 `getIsDeprecated()` (`Boolean`), `getIsListed()` (`Boolean`; `null` while the Store listing is
 pending), `getListedAt()`/`getDelistedAt()` (`Instant`; the last time the Actor was listed in or
 delisted from Apify Store, and neither clears the other), `getDeploymentKey()`, `getSeoTitle()`,
-`getSeoDescription()`, `getCategories()` (`List<String>`), `getStandbyUrl()` (the URL of the Actor's server, `null` unless
-Standby mode is enabled), `getActorStandby()` (`ActorStandby`, from
+`getSeoDescription()`, `getCategories()` (`List<String>`), `getStandbyUrl()` (the URL of the
+Actor's server, `null` unless Standby mode is enabled), `getActorStandby()` (`ActorStandby`, from
 `com.apify.client.actor`, nullable; see [Tasks](tasks.md) for its field list; only on `Actor` does
-it additionally expose
-`getIsEnabled()`), `getActorPermissionLevel()` (e.g. `"OWNER"`), plus `getExtra()` for any
+it additionally expose `getIsEnabled()`), `getActorPermissionLevel()` (e.g. `"OWNER"`), plus
+`getExtra()` for any
 unmodelled fields.
 
 ## Server Actors
