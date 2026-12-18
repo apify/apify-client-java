@@ -95,7 +95,7 @@ public final class Actor extends ApifyResource {
   /**
    * Pricing information for pay-per-result or pay-per-event Actors, as raw JSON (shape depends on
    * the pricing model; unmodifiable, never {@code null}). Tiered prices are keyed by discount tier:
-   * {@code FREE}, {@code BRONZE}, {@code SILVER} and {@code GOLD} are always present, while {@code
+   * {@code FREE}, {@code BRONZE}, {@code SILVER}, and {@code GOLD} are always present, while {@code
    * PLATINUM} and {@code DIAMOND} appear only if you own the Actor, may modify its prices, or are
    * on one of those tiers.
    */

@@ -130,7 +130,8 @@ public final class Build extends ApifyResource {
   /**
    * The changelog of the Actor version built.
    *
-   * @deprecated The OpenAPI specification marks {@code Build.changelog} as deprecated.
+   * @deprecated The OpenAPI specification marks {@code Build.changelog} as deprecated. Use {@code
+   *     getActorDefinition().getChangelog()} instead.
    */
   @Deprecated
   public String getChangelog() {

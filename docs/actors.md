@@ -106,7 +106,8 @@ System.out.println(run.getStatus());
 `getRestartOnError()` as `Boolean`), `getTaggedBuilds()` (`JsonNode`; dynamic tag-name keys),
 `getIsDeprecated()` (`Boolean`), `getIsListed()` (`Boolean`; `null` while the Store listing is
 pending), `getListedAt()`/`getDelistedAt()` (`Instant`; the last time the Actor was listed in or
-delisted from Apify Store, and neither clears the other), `getDeploymentKey()`, `getSeoTitle()`, `getSeoDescription()`,
+delisted from Apify Store, and neither clears the other), `getDeploymentKey()`, `getSeoTitle()`,
+`getSeoDescription()`,
 `getCategories()` (`List<String>`), `getStandbyUrl()` (the URL of the Actor's server, `null` unless
 Standby mode is enabled), `getActorStandby()` (`ActorStandby`, from
 `com.apify.client.actor`, nullable; see [Tasks](tasks.md) for its field list; only on `Actor` does

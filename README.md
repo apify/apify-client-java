@@ -468,6 +468,9 @@ implemented (the JS reference exposes none of them):
 - The cryptographic tools `POST /v2/tools/encode-and-sign` and `POST /v2/tools/decode-and-verify`
   (this client performs the same HMAC-SHA256 URL signing locally).
 - `/v2/browser-info`.
+- `GET /v2/users/me/identity`.
+- The OAuth endpoints (`/v2/actors/{actorId}/oauth-connections`, `/v2/actor-oauth-accounts/...`).
+- The git integration endpoints (`/v2/integrations/git...`).
 - The keyed-`POST` create variants that duplicate the covered `PUT` writes.
 
 ## Documentation

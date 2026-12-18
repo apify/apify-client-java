@@ -14,7 +14,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - Updated to Apify OpenAPI specification `v2-2026-12-17T150442Z`.
-- Documented that tiered prices in `Actor.getPricingInfos` always include the `FREE`, `BRONZE`, `SILVER`, and `GOLD` tiers, and include `PLATINUM` and `DIAMOND` only for the Actor owner, users who may modify its prices, or users on those tiers.
+- Documented that `ActorDefinition.getReadme` and `getChangelog` hold file content, not a path, and that the flat monthly pricing model is no longer supported.
+- Documented which discount tiers `Actor.getPricingInfos` and `ActorRun.getPricingInfo` return.
 
 ## [0.16.0] - 2026-12-11
 

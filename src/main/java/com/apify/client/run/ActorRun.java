@@ -141,7 +141,10 @@ public final class ActorRun extends ApifyResource {
 
   /**
    * Pricing information for the Actor this run belongs to, as raw JSON (its shape depends on the
-   * Actor's pricing model: pay-per-event, pay-per-result, flat monthly, or free).
+   * Actor's pricing model: pay-per-event, pay-per-result, or free; the flat monthly rental model is
+   * no longer supported). Tiered prices are keyed by discount tier: {@code FREE}, {@code BRONZE},
+   * {@code SILVER}, and {@code GOLD} are always present, while {@code PLATINUM} and {@code DIAMOND}
+   * appear only if you own the Actor, may modify its prices, or are on one of those tiers.
    */
   public JsonNode getPricingInfo() {
     return pricingInfo;
