@@ -5,6 +5,17 @@ All notable changes to the Apify Java client are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.0] - 2026-12-18
+
+### Added
+
+- `Actor.getIsListed`, `Actor.getListedAt`, and `Actor.getDelistedAt`, the Apify Store listing state of an Actor.
+
+### Changed
+
+- Updated to Apify OpenAPI specification `v2-2026-12-17T150442Z`.
+- Documented that tiered prices in `Actor.getPricingInfos` always include the `FREE`, `BRONZE`, `SILVER`, and `GOLD` tiers, and include `PLATINUM` and `DIAMOND` only for the Actor owner, users who may modify its prices, or users on those tiers.
+
 ## [0.16.0] - 2026-12-11
 
 ### Added
