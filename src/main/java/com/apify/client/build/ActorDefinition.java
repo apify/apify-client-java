@@ -94,8 +94,8 @@ public final class ActorDefinition extends ApifyResource {
   }
 
   /**
-   * The path to the README file for the Actor, relative to the {@code .actor/} directory; {@code
-   * null} if there is none.
+   * The content of the Actor's README file; {@code null} if there is none. The {@code readme} field
+   * in {@code .actor/actor.json} holds a path, and the build replaces it with the file content.
    */
   public String getReadme() {
     return readme;
@@ -112,8 +112,9 @@ public final class ActorDefinition extends ApifyResource {
   }
 
   /**
-   * The path to the CHANGELOG file shown in the Actor's information tab, relative to the {@code
-   * .actor/} directory; may be {@code null}.
+   * The content of the Actor's CHANGELOG file shown in the Actor's information tab; may be {@code
+   * null}. The {@code changelog} field in {@code .actor/actor.json} holds a path, and the build
+   * replaces it with the file content.
    */
   public String getChangelog() {
     return changelog;

@@ -173,7 +173,9 @@ for a run not started by a Server Actor request; charges in a multi-tenant pool 
 owning it, e.g. `"ANYONE_WITH_ID_CAN_READ"`, `"RESTRICTED"`, or `null` to follow the account/Actor
 default), `getChargedEventCounts()` (`Map<String, Long>`; per-event-type charge counts for
 pay-per-event Actors, `null` otherwise), `getPricingInfo()` (`JsonNode`; shape depends on the
-Actor's pricing model), `getUsage()` / `getUsageUsd()` (`ActorRunUsage`; per-billable-unit resource
+Actor's pricing model; tiered prices always include `FREE`, `BRONZE`, `SILVER`, and `GOLD`, and
+`PLATINUM` and `DIAMOND` only for the Actor owner, users who may modify its prices, or users on
+those tiers), `getUsage()` / `getUsageUsd()` (`ActorRunUsage`; per-billable-unit resource
 consumption, the latter as its USD cost and only for runs you own that pay for platform usage,
 `null` for standard pay-per-event Actors; see below), `getUsageTotalUsd()` (`Double`; the run's
 total cost in USD, combining platform usage and/or event costs depending on pricing model),

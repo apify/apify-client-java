@@ -55,16 +55,19 @@ class NestedDtoForwardCompatTest {
     Actor listed =
         parse(
             "{\"id\":\"a1\",\"isListed\":true,\"listedAt\":\"2026-03-02T10:15:00.000Z\","
-                + "\"delistedAt\":null,\"someFutureActorField\":1}",
+                + "\"delistedAt\":\"2026-04-01T08:00:00.000Z\",\"someFutureActorField\":1}",
             Actor.class);
 
     assertEquals(Boolean.TRUE, listed.getIsListed());
     assertEquals(Instant.parse("2026-03-02T10:15:00.000Z"), listed.getListedAt());
-    assertNull(listed.getDelistedAt());
+    assertEquals(Instant.parse("2026-04-01T08:00:00.000Z"), listed.getDelistedAt());
     assertEquals(1, listed.getExtra().get("someFutureActorField"));
 
     Actor pending = parse("{\"id\":\"a2\",\"isListed\":null}", Actor.class);
     assertNull(pending.getIsListed());
+
+    Actor delisted = parse("{\"id\":\"a3\",\"isListed\":false}", Actor.class);
+    assertEquals(Boolean.FALSE, delisted.getIsListed());
   }
 
   @Test
