@@ -13,7 +13,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Updated to Apify OpenAPI specification `v2-2026-12-17T150442Z`.
+- Updated to Apify OpenAPI specification `v2-2026-12-18T135643Z`.
 - Documented that `ActorDefinition.getReadme` and `getChangelog` hold file content, not a path, and that the flat monthly pricing model is no longer supported.
 - Documented which discount tiers `Actor.getPricingInfos` and `ActorRun.getPricingInfo` return.
 

@@ -62,8 +62,12 @@ class BuildIntegrationTest extends IntegrationBase {
       BuildClient buildClient = client.build(build.getId());
       Build aborted = buildClient.abort().join();
       assertNotNull(aborted.getStatus());
-      buildClient.waitForFinish(60L).join();
-      buildClient.delete().join();
+      Build finished = buildClient.waitForFinish(60L).join();
+      // A build that finished before the abort took effect becomes the default build, which the
+      // API refuses to delete. The Actor deletion below removes it instead.
+      if (!"SUCCEEDED".equals(finished.getStatus())) {
+        buildClient.delete().join();
+      }
     } finally {
       client.actor(created.getId()).delete().join();
     }
