@@ -133,7 +133,7 @@ class NestedDtoForwardCompatTest {
                 + "\"buildTag\":\"latest\",\"meta\":{\"templateId\":\"js-start\","
                 + "\"generatedBy\":\"Claude\"},\"environmentVariables\":{\"A\":\"b\"},"
                 + "\"dockerfile\":\"./Dockerfile\",\"dockerContextDir\":\"..\","
-                + "\"readme\":\"./README.md\",\"input\":{\"type\":\"object\"},"
+                + "\"readme\":\"# My Actor\",\"input\":{\"type\":\"object\"},"
                 + "\"output\":{\"actorOutputSchemaVersion\":1},\"changelog\":null,"
                 + "\"storages\":{\"dataset\":{\"views\":{}},\"datasets\":{\"extra\":{\"views\":{}}},"
                 + "\"keyValueStore\":{\"actorKeyValueStoreSchemaVersion\":1}},"
@@ -155,7 +155,7 @@ class NestedDtoForwardCompatTest {
     assertEquals("b", def.getEnvironmentVariables().get("A"));
     assertEquals("./Dockerfile", def.getDockerfile());
     assertEquals("..", def.getDockerContextDir());
-    assertEquals("./README.md", def.getReadme());
+    assertEquals("# My Actor", def.getReadme());
     assertEquals("object", def.getInput().get("type").asString());
     assertEquals(1, def.getOutput().get("actorOutputSchemaVersion").asInt());
     assertNull(def.getChangelog());

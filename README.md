@@ -469,6 +469,11 @@ implemented (the JS reference exposes none of them):
   (this client performs the same HMAC-SHA256 URL signing locally).
 - `/v2/browser-info`.
 - `GET /v2/users/me/identity`.
+- `PUT /v2/actors/{actorId}/versions/{versionNumber}/build-on-push` and
+  `POST /v2/schedules/{scheduleId}/invoke`.
+- The deprecated nested paths `/v2/actors/{actorId}/builds/{buildId}` and
+  `/v2/actors/{actorId}/runs/{runId}`; use `client.build(id)` and `client.run(id)`, which call
+  `actor-builds` and `actor-runs`.
 - The OAuth endpoints (`/v2/actors/{actorId}/oauth-connections`, `/v2/actor-oauth-accounts/...`).
 - The git integration endpoints (`/v2/integrations/git...`).
 - The keyed-`POST` create variants that duplicate the covered `PUT` writes.
