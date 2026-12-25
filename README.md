@@ -481,6 +481,7 @@ implemented (the JS reference exposes none of them):
 - `GET /v2/key-value-stores/{storeId}/records` (the ZIP download of all records) and the same path
   under a run's default key-value store (`actor-runs/{runId}`, `actors/{actorId}/runs/last`,
   `actor-tasks/{actorTaskId}/runs/last`). Use `listKeys` and `getRecord` instead.
+- `HEAD /v2/datasets/{datasetId}/items`.
 - The keyed-`POST` create variants that duplicate the covered `PUT` writes.
 
 ## Documentation
