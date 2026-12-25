@@ -23,7 +23,7 @@ Maven (Maven Central is a default repository, so no extra configuration is neede
 <dependency>
   <groupId>com.apify</groupId>
   <artifactId>apify-client</artifactId>
-  <version>0.16.0</version>
+  <version>0.17.0</version>
 </dependency>
 ```
 
@@ -35,7 +35,7 @@ repositories {
 }
 
 dependencies {
-  implementation 'com.apify:apify-client:0.16.0'
+  implementation 'com.apify:apify-client:0.17.0'
 }
 ```
 
@@ -438,10 +438,10 @@ try {
 The public `com.apify.client.Version` class (`import com.apify.client.Version;`) exposes two
 constants:
 
-- `Version.CLIENT_VERSION`: the semantic version of this client (`0.16.0`).
+- `Version.CLIENT_VERSION`: the semantic version of this client (`0.17.0`).
 - `Version.API_SPEC_VERSION`: the version of the [Apify OpenAPI specification](https://docs.apify.com/api/openapi.json)
   (its `info.version` field) that this client's endpoints, parameters, and models were last generated
-  and checked against (`v2-2026-12-11T143942Z`). It is a snapshot, not a live compatibility
+  and checked against (`v2-2026-12-18T135643Z`). It is a snapshot, not a live compatibility
   guarantee: the client keeps working against newer, backward-compatible spec revisions, but a
   feature added to the API after this snapshot has no corresponding method here yet.
 
@@ -468,6 +468,20 @@ implemented (the JS reference exposes none of them):
 - The cryptographic tools `POST /v2/tools/encode-and-sign` and `POST /v2/tools/decode-and-verify`
   (this client performs the same HMAC-SHA256 URL signing locally).
 - `/v2/browser-info`.
+- `GET /v2/users/me/identity`.
+- `PUT /v2/actors/{actorId}/versions/{versionNumber}/build-on-push` and
+  `POST /v2/schedules/{scheduleId}/invoke`.
+- The nested build and run paths: `/v2/actors/{actorId}/builds/{buildId}` (and its `abort`,
+  `openapi.json`) and `/v2/actors/{actorId}/runs/{runId}` (and its `abort`, `metamorph`,
+  `resurrect`). The two base paths and the `abort`/`metamorph` aliases are deprecated. Use
+  `client.build(id)` and `client.run(id)` (for example `client.run(id).resurrect(...)` and
+  `client.build(id).getOpenApiDefinition()`), which call `actor-builds` and `actor-runs`.
+- The OAuth endpoints (`/v2/actors/{actorId}/oauth-connections`, `/v2/actor-oauth-accounts/...`).
+- The git integration endpoints (`/v2/integrations/git...`).
+- `GET /v2/key-value-stores/{storeId}/records` (the ZIP download of all records) and the same path
+  under a run's default key-value store (`actor-runs/{runId}`, `actors/{actorId}/runs/last`,
+  `actor-tasks/{actorTaskId}/runs/last`). Use `listKeys` and `getRecord` instead.
+- `HEAD /v2/datasets/{datasetId}/items`.
 - The keyed-`POST` create variants that duplicate the covered `PUT` writes.
 
 ## Documentation

@@ -28,9 +28,9 @@ builds) and a single build with `client.build(id)`.
 `getFormat()`, `getContent()`)), `getActorDefinition()` (`ActorDefinition`, nullable; the Actor's `.actor/actor.json` at build time:
 `getActorSpecification()`, `getName()`, `getTitle()`, `getDescription()`, `getVersion()`, `getBuildTag()`,
 `getMeta()` (`ActorDefinitionMeta`: `getTemplateId()`, `getGeneratedBy()`), `getEnvironmentVariables()`,
-`getDockerfile()`, `getDockerContextDir()`, `getReadme()`, `getInput()`/`getOutput()` (`JsonNode` schemas),
-`getChangelog()`, `getStorages()` (`ActorDefinitionStorages`: `getDataset()`, `getDatasets()`,
-`getKeyValueStore()`), `getDefaultMemoryMbytes()` (`JsonNode`, an integer or a dynamic memory
+`getDockerfile()`, `getDockerContextDir()`, `getReadme()` and `getChangelog()` (the file content, not a
+path), `getInput()`/`getOutput()` (`JsonNode` schemas), `getStorages()` (`ActorDefinitionStorages`:
+`getDataset()`, `getDatasets()`, `getKeyValueStore()`), `getDefaultMemoryMbytes()` (`JsonNode`, an integer or a dynamic memory
 expression), `getMinMemoryMbytes()`, `getMaxMemoryMbytes()`, `getUsesStandbyMode()`, `getWebServerSchema()`,
 `getWebServerMcpPath()`), `getImageDigest()` (`String`, nullable: the built Docker
 image manifest's digest, without the `sha256:` prefix; compare two builds' digests to tell whether

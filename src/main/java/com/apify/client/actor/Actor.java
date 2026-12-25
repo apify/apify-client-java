@@ -23,6 +23,9 @@ public final class Actor extends ApifyResource {
   private ActorDefaultRunOptions defaultRunOptions;
   private JsonNode taggedBuilds;
   private Boolean isDeprecated;
+  private Boolean isListed;
+  private Instant listedAt;
+  private Instant delistedAt;
   private String deploymentKey;
   private String seoTitle;
   private String seoDescription;
@@ -91,7 +94,10 @@ public final class Actor extends ApifyResource {
 
   /**
    * Pricing information for pay-per-result or pay-per-event Actors, as raw JSON (shape depends on
-   * the pricing model; unmodifiable, never {@code null}).
+   * the pricing model; unmodifiable, never {@code null}). Tiered prices are keyed by discount tier:
+   * {@code FREE}, {@code BRONZE}, {@code SILVER}, and {@code GOLD} are always present, while {@code
+   * PLATINUM} and {@code DIAMOND} appear only if you own the Actor, may modify its prices, or are
+   * on one of those tiers.
    */
   public List<JsonNode> getPricingInfos() {
     return pricingInfos == null ? List.of() : Collections.unmodifiableList(pricingInfos);
@@ -113,6 +119,26 @@ public final class Actor extends ApifyResource {
   /** Whether the Actor is deprecated and should no longer be used. */
   public Boolean getIsDeprecated() {
     return isDeprecated;
+  }
+
+  /** Whether the Actor is listed in Apify Store; {@code null} while the listing is pending. */
+  public Boolean getIsListed() {
+    return isListed;
+  }
+
+  /**
+   * When the Actor was last listed in Apify Store. Delisting the Actor does not clear this value.
+   */
+  public Instant getListedAt() {
+    return listedAt;
+  }
+
+  /**
+   * When the Actor was last delisted from Apify Store. Listing the Actor again does not clear this
+   * value.
+   */
+  public Instant getDelistedAt() {
+    return delistedAt;
   }
 
   /** The deployment key used for automated deployments to this Actor. */

@@ -1,6 +1,8 @@
 package com.apify.client.integration;
 
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.apify.client.ApifyClient;
@@ -10,6 +12,8 @@ import com.apify.client.actor.ActorBuildOptions;
 import com.apify.client.build.ActorDefinition;
 import com.apify.client.build.Build;
 import com.apify.client.build.BuildClient;
+import com.apify.client.http.InvalidRequestError;
+import java.util.concurrent.CompletionException;
 import org.junit.jupiter.api.Test;
 
 class BuildIntegrationTest extends IntegrationBase {
@@ -62,8 +66,16 @@ class BuildIntegrationTest extends IntegrationBase {
       BuildClient buildClient = client.build(build.getId());
       Build aborted = buildClient.abort().join();
       assertNotNull(aborted.getStatus());
-      buildClient.waitForFinish(60L).join();
-      buildClient.delete().join();
+      Build finished = buildClient.waitForFinish(60L).join();
+      // A build that finished before the abort took effect is the default build, which the API
+      // refuses to delete. The Actor deletion below removes it instead.
+      if ("SUCCEEDED".equals(finished.getStatus())) {
+        CompletionException e =
+            assertThrows(CompletionException.class, () -> buildClient.delete().join());
+        assertInstanceOf(InvalidRequestError.class, e.getCause());
+      } else {
+        buildClient.delete().join();
+      }
     } finally {
       client.actor(created.getId()).delete().join();
     }
