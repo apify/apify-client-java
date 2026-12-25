@@ -471,13 +471,16 @@ implemented (the JS reference exposes none of them):
 - `GET /v2/users/me/identity`.
 - `PUT /v2/actors/{actorId}/versions/{versionNumber}/build-on-push` and
   `POST /v2/schedules/{scheduleId}/invoke`.
-- The nested paths under `/v2/actors/{actorId}/builds/{buildId}` (the build itself, `abort`,
-  `openapi.json`) and `/v2/actors/{actorId}/runs/{runId}` (the run itself, `abort`, `metamorph`,
+- The nested build and run paths: `/v2/actors/{actorId}/builds/{buildId}` (and its `abort`,
+  `openapi.json`) and `/v2/actors/{actorId}/runs/{runId}` (and its `abort`, `metamorph`,
   `resurrect`). The two base paths and the `abort`/`metamorph` aliases are deprecated. Use
   `client.build(id)` and `client.run(id)` (for example `client.run(id).resurrect(...)` and
   `client.build(id).getOpenApiDefinition()`), which call `actor-builds` and `actor-runs`.
 - The OAuth endpoints (`/v2/actors/{actorId}/oauth-connections`, `/v2/actor-oauth-accounts/...`).
 - The git integration endpoints (`/v2/integrations/git...`).
+- `GET /v2/key-value-stores/{storeId}/records` (the ZIP download of all records) and the same path
+  under a run's default key-value store (`actor-runs/{runId}`, `actors/{actorId}/runs/last`,
+  `actor-tasks/{actorTaskId}/runs/last`). Use `listKeys` and `getRecord` instead.
 - The keyed-`POST` create variants that duplicate the covered `PUT` writes.
 
 ## Documentation
