@@ -471,11 +471,11 @@ implemented (the JS reference exposes none of them):
 - `GET /v2/users/me/identity`.
 - `PUT /v2/actors/{actorId}/versions/{versionNumber}/build-on-push` and
   `POST /v2/schedules/{scheduleId}/invoke`.
-- The deprecated nested paths `/v2/actors/{actorId}/builds/{buildId}` and
-  `/v2/actors/{actorId}/runs/{runId}`; use `client.build(id)` and `client.run(id)`, which call
+- The nested paths under `/v2/actors/{actorId}/builds/{buildId}` (`abort`, `openapi.json`) and
+  `/v2/actors/{actorId}/runs/{runId}` (`abort`, `metamorph`, `resurrect`). The `abort`/`metamorph`
+  aliases are deprecated. Use `client.build(id)` and `client.run(id)` (for example
+  `client.run(id).resurrect(...)` and `client.build(id).getOpenApiDefinition()`), which call
   `actor-builds` and `actor-runs`.
-- The OAuth endpoints (`/v2/actors/{actorId}/oauth-connections`, `/v2/actor-oauth-accounts/...`).
-- The git integration endpoints (`/v2/integrations/git...`).
 - The keyed-`POST` create variants that duplicate the covered `PUT` writes.
 
 ## Documentation
